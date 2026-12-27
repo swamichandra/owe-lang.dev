@@ -44,7 +44,7 @@ header p{max-width:760px;font-size:16.5px;margin-bottom:18px}
 <header>
 <div class="eyebrow">A policy language for AI agents</div>
 <h1>Owe <span>playground</span></h1>
-<p>A program is text, and the diagram is drawn from it. You can change either one. In Debug you carry out a case yourself, answering for every agent, system and authority, and see why each decision went the way it did. Nothing is sent.</p>
+<p>A program is text, and each of its steps is shown as a card that says in a sentence what it does. You can change the text, or a highlighted word on a card. In Debug you carry out a case yourself, answering for every agent, system and authority, and see why each decision went the way it did. Nothing is sent.</p>
 </header>
 
 <style>
@@ -105,37 +105,41 @@ textarea.code{display:block;width:100%;height:440px;padding:12px 14px;color:var(
 .cases{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
 .cases button{border-color:var(--line);font:600 14px/1 var(--mono);padding:9px 13px;min-height:38px}
 .cases button[aria-pressed=true]{border-color:var(--ink);background:#F3ECDF}
-.deal{margin:12px 0 14px;padding:10px 14px;border-radius:12px;background:#FCFAF6;border:1px solid var(--line);font-size:15px;line-height:23px}
+.deal{margin:12px 0 14px;padding:10px 14px;border-radius:12px;background:#FCFAF6;border:1px solid var(--line);font-size:15px;line-height:30px}
 .deal code{font:500 13.5px var(--mono);overflow-wrap:anywhere}
-.deal button{display:inline-block;border:0;background:none;padding:4px 0;min-height:32px;font-size:14.5px;text-decoration:underline;color:var(--deep)}
-.lanes,.r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.lanes{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px;font-size:14px;line-height:18px}
-.lanes div{display:flex;gap:7px;align-items:center;padding-right:6px}
-.lanes b{display:block}
-.lanes small{color:var(--sub);font-size:12.5px;line-height:16px;display:block}
+.deal button:not(.chip){display:inline-block;border:0;background:none;padding:4px 0;min-height:32px;font-size:14.5px;text-decoration:underline;color:var(--deep)}
+.marks{display:flex;flex-wrap:wrap;gap:6px 18px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:6px;font-size:14px;line-height:20px}
+.marks div{display:flex;gap:7px;align-items:center}
+.marks small{color:var(--sub);font-size:13px}
 .flow{position:relative}
-.flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.r{position:relative;padding:7px 0}
-.node{position:relative;z-index:1;margin-right:26px;text-align:left;border-radius:11px;border:1.5px solid #CFC6B6;background:#fff;padding:8px 9px;min-height:44px;font:400 13px/17px Inter,sans-serif;display:block;width:auto;min-width:0}
-.node .n{display:flex;gap:6px;align-items:center;font:600 13.5px/18px var(--mono);overflow-wrap:anywhere}
-.node .n .mark{width:20px;height:20px;border-radius:6px;font-size:13px;line-height:20px}
-.node .p{display:block;color:var(--sub);margin-top:3px;overflow-wrap:anywhere}
-.node .v{display:block;margin-top:5px;font:600 13px/17px var(--mono);border-radius:6px;padding:3px 6px;background:#ECE7DE;overflow-wrap:anywhere;max-height:57px;overflow:hidden}
-.node.claim{border-color:#F0A585}.node.decision{border-color:#161514}.node.effect{border-color:#8DBB9F;margin-right:0}
+.r{position:relative;padding:5px 0}
+.node{position:relative;display:flex;gap:10px;align-items:flex-start;width:100%;min-width:0;text-align:left;border-radius:12px;border:1.5px solid #CFC6B6;border-left-width:5px;background:#fff;padding:9px 11px;min-height:44px;font:400 15px/30px Inter,sans-serif;color:var(--ink)}
+.node>.mark{margin-top:3px}
+.node .say{flex:1;min-width:0}
+.node .ln{display:block;overflow-wrap:anywhere}
+.node .ln.in{padding-left:18px;color:#3F3B35}.node .ln.in2{padding-left:36px;color:var(--sub)}
+.chip{display:inline;font:600 13.5px/22px var(--mono);color:var(--ink);background:#F3ECDF;border:0;border-radius:6px;padding:2px 6px;min-height:0;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+button.chip{cursor:pointer;box-shadow:inset 0 -2px 0 var(--orange)}
+button.chip:hover,button.chip:focus-visible{background:#FDE2D6}
+.chip i{font-style:normal;font-weight:400;color:var(--sub)}
+.chip-in{font:600 13.5px/22px var(--mono);color:var(--ink);background:#fff;border:2px solid var(--orange);border-radius:6px;padding:1px 5px;max-width:100%}
+.w-fact{color:#5C574F}.w-claim{color:#B8380F}.w-decided{color:#161514;font-weight:800}
+.node .more{flex:none;border:0;background:none;padding:4px 2px;min-height:32px;font-size:14px;text-decoration:underline;color:var(--deep)}
+.node .v{flex:none;max-width:42%;align-self:center;font:600 13px/17px var(--mono);border-radius:6px;padding:4px 7px;background:#ECE7DE;overflow-wrap:anywhere;max-height:57px;overflow:hidden}
+.node.claim,.node.t-claim{border-color:#F0A585;border-left-color:var(--orange)}.node.decision{border-color:#161514}.node.effect{border-color:#8DBB9F;border-left-color:#1C6540}
 .node.claim .v,.node.t-claim .v{background:#FDE2D6;color:#8A2807}.node.decision .v{background:#161514;color:#fff}.node.effect .v{background:#DCEDE2;color:#123F29}
-.node.t-claim{border-color:#F0A585}
 .node.on{outline:3px solid var(--orange);outline-offset:2px}
 .node.bad{border-color:#C8390B;background:#FFF3ED;outline:2px solid #C8390B}
 .node.faint{opacity:.5}
 .node.off{border-style:dashed}
 .node.off .v{background:none;color:var(--sub);font-family:Inter,sans-serif;font-weight:500;padding:0}
-.loop{background:#FAF4EA;border-radius:12px;box-shadow:0 0 0 1px var(--line);margin:4px 0}
+.loop{background:#FAF4EA;border-radius:12px;box-shadow:0 0 0 1px var(--line);margin:4px 0;padding:0 8px 2px 18px}
+.loop>.r:first-child{margin-left:-10px}
 .turns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 9px;font-size:13px;color:var(--sub);position:relative;z-index:1}
 .turns button{min-height:34px;min-width:34px;padding:6px 10px;font-size:13px;border-color:var(--line)}
 .turns button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 6px;font-size:13px;line-height:20px;color:var(--sub)}
-.keys span{display:inline-flex;align-items:center;gap:7px}
-.keys i{width:22px;border-top:2px solid #8B857B}.keys .claim{border-color:#F4511E}.keys .decided{border-color:#161514}.keys .tested{border-top-style:dashed}
+.keys{margin:12px 0 6px;font-size:13.5px;line-height:20px;color:var(--sub)}
+.keys span{font:600 13px var(--mono)}
 .part{margin:16px 0 4px;font:700 15px/20px Outfit,Inter,sans-serif}
 .panel{position:relative;z-index:2;background:#fff;border:2px solid var(--orange);border-radius:14px;padding:13px;margin:6px 0 10px}
 .panel.no{border-color:#C8390B;background:#FFF3ED;color:#6E2208;font-size:15px}
@@ -194,12 +198,11 @@ footer{margin-top:28px;color:var(--sub);font-size:14px;max-width:760px}
 footer a{color:var(--ink)}
 @media (max-width:620px){
 main{padding:20px 12px 48px}.card{padding:14px 12px}
-.node{margin-right:14px;padding:6px 5px;font-size:11.5px;line-height:15px;letter-spacing:-.01em}
-.node .n{font-size:12.5px;line-height:16px;gap:4px;flex-wrap:wrap}
-.node .n .mark{width:18px;height:18px;line-height:18px;font-size:12px}
-.node .v{font-size:12px;line-height:15px;padding:3px 4px}
-.node .tl{display:none}
-.lanes small{display:none}.lanes div{gap:5px;font-size:12.5px}.lanes .mark{width:18px;height:18px;line-height:18px;font-size:12px;border-radius:5px}
+.node{padding:8px 9px;gap:8px;flex-wrap:wrap}
+.node .say{flex-basis:70%}
+.node .ln.in{padding-left:10px}.node .ln.in2{padding-left:20px}
+.node .v{max-width:100%;margin-left:32px}
+.marks small{display:none}
 pre.code{max-height:480px}
 }
 </style>
@@ -243,6 +246,7 @@ const state = {
   draft: null,                  // what is being changed in a form: { change, title }
   party: '', undo: [], redo: [],
   turn: {},                     // which item of an each is shown
+  oops: null,                   // why a change typed into a chip could not be written: { line, text }
 };
 let ready = false, result = null, picture = null, timer = 0;
 const MARK = { read: '=', calc: '=', each: '=', claim: '?', decision: '!', effect: '>' };
@@ -381,13 +385,13 @@ function step(from, to) {
 }
 
 // ---- the diagram ----
-const LANES = [['=', 'Read', 'facts from systems'], ['?', 'Claim', 'what agents say'], ['!', 'Decision', 'what an authority decides'], ['>', 'Effect', 'changes to systems']];
+const MARKS = [['=', 'Read', 'facts from systems'], ['?', 'Claim', 'what agents say'], ['!', 'Decision', 'what an authority decides'], ['>', 'Effect', 'changes to systems']];
 function draw() {
   const box = $('pic');
   box.textContent = '';
   $('m-build').setAttribute('aria-pressed', state.mode === 'build');
   $('m-debug').setAttribute('aria-pressed', state.mode === 'debug');
-  $('hint').textContent = state.mode === 'build' ? 'Tap a step to change it. Every change is written into the program.' : 'You answer each question. Tap a step to see why it went that way, or to change an answer.';
+  $('hint').textContent = state.mode === 'build' ? 'Tap a highlighted word to change it. Edit opens everything about a step. Every change is written into the program.' : 'You answer each question. Tap a step to see why it went that way, or to change an answer.';
   const cs = $('cases');
   cs.textContent = '';
   cs.hidden = !picture || picture.cases.length < 2;
@@ -402,22 +406,22 @@ function draw() {
   box.append(deal(c));
   if (state.mode === 'debug') box.append(setup(c));
   if (state.mode === 'debug' && !(result && result.ok)) { box.append(el('p', 'verdict no', 'A case can run once the checker accepts the program.')); show(); return; }
-  const lanes = el('div', 'lanes');
-  LANES.forEach(([m, a, b]) => lanes.append(el('div', '', mark(m), el('span', '', el('b', '', a), el('small', '', b)))));
-  box.append(lanes);
+  const marks = el('div', 'marks');
+  MARKS.forEach(([m, a, b]) => marks.append(el('div', '', mark(m), el('span', '', el('b', '', a), ' ', el('small', '', b)))));
+  box.append(marks);
   const main = flow(c, c.steps, '');
   box.append(main);
-  const key = (cls, t) => el('span', '', el('i', cls), t);
-  box.append(el('div', 'keys', key('fact', 'a fact'), key('claim', 'only what an agent says'), key('decided', 'decided'), key('tested', 'used in a test')));
+  box.append(el('div', 'keys', 'A name is colored by how far its value can be trusted: ', el('span', 'w-fact', 'a fact'), ', ', el('span', 'w-claim', 'only what an agent says'), ', ', el('span', 'w-decided', 'decided'), '.'));
   if (state.mode === 'debug') box.append(...ending(c)); else box.append(parties(c));
   show();
-  requestAnimationFrame(wireAll);
 }
 function deal(c) {
   const d = el('div', 'deal'), code = t => el('code', '', t);
   const due = c.due.replace(/^(\d+)([dhm])$/, (_, n, u) => n + ' ' + { d: 'day', h: 'hour', m: 'minute' }[u] + (n === '1' ? '' : 's'));
-  d.append(code(c.name + '(' + c.params.map(p => p.name + (p.claimed ? ' ?' : '')).join(', ') + ')'), ' is owed to ', el('b', '', c.to), ' within ' + due + '. ', el('b', '', c.owner), ' owns it. It is done when ');
-  d.append(code(c.done), ' is true, and if that takes too long it escalates to ', el('b', '', c.escalate), '. ');
+  const me = { do: 'case', line: c.line, case: c }, ch = (text, key, label, list) => chip(me, text, (x, t) => { x[key] = t; }, { label, list });
+  d.append(code(c.name + '(' + c.params.map(p => p.name + (p.claimed ? ' ?' : '')).join(', ') + ')'), ' is owed to ', ch(c.to, 'to', 'Owed to', 'party'), ' within ', ch(c.due, 'due', 'Due, such as 2d, 4h or 30m'), state.mode === 'build' ? '' : ' (' + due + ')', '. ', ch(c.owner, 'owner', 'Owner', 'authority'), ' owns it. It is done when ');
+  d.append(ch(c.done, 'done', 'Done when'), ' is true, and if that takes too long it escalates to ', ch(c.escalate, 'escalate', 'Escalate to', 'authority'), '. ');
+  if (state.oops && state.oops.line === c.line) d.append(el('div', 'panel no', state.oops.text + '.'));
   if (state.mode === 'build') {
     if (state.sel === 'case') return el('div', '', d, panel(c));
     d.append(btn('Change this', '', () => { state.sel = 'case'; state.party = ''; state.draft = { change: { do: 'case', line: c.line, case: copy({ ...c, steps: [] }) } }; draw(); }));
@@ -434,31 +438,24 @@ function lists(c) {
   ['party', 'authority', 'agent', 'system'].forEach(k => fill('d-' + k, picture.parties.filter(p => p.kind === k || k === 'party' && p.kind === 'authority').map(p => p.name)));
 }
 
-// One commitment's steps, each in the lane of its kind. The lines between them are drawn once the cards have their places.
+// One commitment's steps, from top to bottom, each as a card that says in a sentence what it does.
 function flow(c, S, pre) {
   const f = el('div', 'flow');
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('aria-hidden', 'true');
-  f.append(svg);
-  f.nodes = [];
   const at = seenAt(c);
-  const place = (S, into, pre, scope) => {
+  const place = (S, into, pre) => {
     S.forEach(s => {
-      const row = el('div', 'r'), lane = 'read calc each'.includes(s.kind) ? 0 : ['claim', 'decision', 'effect'].indexOf(s.kind) + 1;
+      const row = el('div', 'r');
       let mine = into;
       const seen = state.mode === 'debug' ? at(pre + s.key) : null;
       const node = card(c, s, seen, pre);
-      node.style.gridColumn = lane + 1;
       row.append(node);
       if (s.kind === 'each') { mine = el('div', 'loop'); into.append(mine); }
       mine.append(row);
-      const me = { s, node, lane, scope, seen };
-      f.nodes.push(me);
       if (open(s, pre)) mine.append(panel(c, s, seen, pre));
       else if (state.mode === 'build' && result && !result.ok && result.line >= s.line && result.line < s.end && !(s.body.length && result.line > s.line)) mine.append(el('div', 'panel no', result.message + '.'));
+      if (state.oops && state.oops.line === s.line) mine.append(el('div', 'panel no', state.oops.text + '.'));
       if (state.draft && state.draft.after === s.line) mine.append(panel(c));
       if (s.kind === 'each') {
-        const inner = { up: scope, names: { [s.name]: me } };
         let next = pre + s.name + '[?].';
         if (state.mode === 'debug') {
           const n = turns(c, pre + s.name), k = Math.min(state.turn[pre + s.name] ?? Infinity, n - 1);
@@ -469,44 +466,122 @@ function flow(c, S, pre) {
             mine.append(t);
           }
         }
-        place(s.body, mine, next, inner);
-      } else if (s.name) scope.names[s.name] = me;
+        place(s.body, mine, next);
+      }
     });
   };
-  const top = { up: null, names: {} };
   c.params.forEach(p => { if (p.claimed && !pre) { // a value the opener claims is drawn as a claim
-    const row = el('div', 'r'), node = el('div', 'node claim', el('span', 'n', mark('?'), p.name), el('span', 'p', 'from the opener'));
+    const row = el('div', 'r'), node = el('div', 'node claim', mark('?'), el('span', 'say', el('span', 'ln', 'Whoever opens the case claims ', el('span', 'chip', el('span', 'w-claim', p.name)))));
     if (state.mode === 'debug' && dbg.out && !dbg.out.error) node.append(el('span', 'v', valueOf(c, p.name)));
-    node.style.gridColumn = 2; row.append(node); f.append(row);
-    const me = { s: { name: p.name, wires: [], trust: 'claim' }, node, lane: 1, scope: top };
-    f.nodes.push(me); top.names[p.name] = me;
+    row.append(node); f.append(row);
   } });
-  place(S, f, pre, top);
+  place(S, f, pre);
   if (state.mode === 'debug' && !pre) { // the test of the whole commitment is a read too
     const e = at('done'), a = dbg.out && dbg.out.ask;
     const asking = a && a.step === 'done' && a.case === c.name;
     const row = el('div', 'r');
     const node = btn('', 'node' + (asking ? ' on' : e ? '' : ' faint'), () => { state.sel = state.sel === 'done' ? null : 'done'; draw(); });
-    node.append(el('span', 'n', mark('='), 'done'), el('span', 'p', c.done.split('.')[0]));
+    node.append(mark('='), el('span', 'say', el('span', 'ln', 'Check that the work is done: ', el('span', 'chip', c.done))));
     if (e) node.append(el('span', 'v', 'true'));
-    node.style.gridColumn = 1; row.append(node); f.append(row);
+    row.append(node); f.append(row);
     if (asking && state.sel == null) f.append(question(a));
     else if (state.sel === 'done' && e) f.append(past(c, null, e));
   }
   return f;
 }
-function card(c, s, seen, pre) {
-  const m = MARK[s.kind], n = btn('', 'node ' + s.kind + (s.trust === 'claim' ? ' t-claim' : ''), () => choose(c, s));
-  n.append(el('span', 'n', mark(m), s.kind === 'effect' ? s.tool : s.name));
-  if (s.kind === 'decision') s.answers.forEach(a => n.append(el('span', 'p', a.who + (a.allow ? ' allows' : ' decides'))));
-  else {
-    const p = el('span', 'p', s.kind === 'calc' ? s.value : s.kind === 'each' ? 'each, in ' + s.value : s.party);
-    if (s.kind === 'read' || s.kind === 'claim') p.append(el('span', 'tl', '.', el('wbr'), s.tool));
-    n.append(p);
-    if (s.kind === 'claim' && s.type && !s.type.includes('\n')) n.append(el('span', 'p tl', s.type));
-    if (s.tests.length) n.append(el('span', 'p', s.tests.map((t, i) => (i ? 'and ' : 'if ') + t.left + ' ' + t.op + ' ' + t.right).join(' ')));
+// ---- sentence cards ----
+// A value's name is shown in the color of how far it can be trusted: a fact, only what an agent says, or decided.
+function tint(text, trust) {
+  const f = document.createDocumentFragment();
+  String(text).split(/([A-Za-z_]\w*(?:\.\w+)*)/).forEach((t, i) => { const k = i % 2 && (trust[t] || trust[t.split('.')[0]]); f.append(k ? el('span', 'w-' + k, t) : t); });
+  return f;
+}
+// A chip is one part of a step that can be changed where it stands. In a case that is being carried out it is only shown.
+function chip(s, text, set, opt = {}) {
+  const fill = x => { if (text === '') x.append(el('i', '', opt.empty || 'nothing')); else x.append(tint(text, opt.trust || {})); return x; };
+  if (state.mode !== 'build' || !set) return fill(el('span', 'chip'));
+  const b = fill(btn('', 'chip', e => { e.stopPropagation(); retype(b, s, opt.raw ?? text, set, opt); }));
+  b.setAttribute('aria-label', (opt.label || 'Change') + ': ' + (text || 'nothing'));
+  return b;
+}
+function retype(b, s, was, set, opt) {
+  const i = el('input', 'chip-in');
+  i.type = 'text'; i.value = was; i.size = Math.max(3, was.length + 1);
+  i.setAttribute('aria-label', opt.label || 'Change');
+  if (opt.list) i.setAttribute('list', 'd-' + opt.list);
+  i.autocapitalize = 'off'; i.autocomplete = 'off'; i.spellcheck = false;
+  i.oninput = () => { i.size = Math.max(3, i.value.length + 1); };
+  let over = false;
+  const end = keep => {
+    if (over) return;
+    over = true;
+    const now = i.value.trim();
+    if (!keep || now === was) return draw();
+    const ch = s.do === 'case' ? { do: 'case', line: s.line, case: copy({ ...s.case, steps: [] }) } : { do: 'set', line: s.line, step: copy({ ...s, body: [], wires: [] }) };
+    set(ch.case || ch.step, now);
+    const r = JSON.parse(owe.edit(state.src, JSON.stringify(ch)));
+    if (r.error) { state.oops = { line: s.line, text: r.error }; return draw(); }
+    state.oops = null; state.sel = null;
+    put(r.src);
+    if (ch.case && ch.case.name) state.view = ch.case.name;
+    check();
+  };
+  i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') end(false); };
+  i.onblur = () => end(true);
+  b.replaceWith(i); i.focus(); i.select();
+}
+// What a step does, as lines of words and chips.
+function lines(s) {
+  const T = {}, L = [];
+  (s.wires || []).forEach(w => { T[w.from] = w.trust; });
+  const ch = (text, set, opt) => chip(s, text, set, { trust: T, ...opt });
+  const row = (cls, ...k) => { const d = el('span', 'ln' + (cls ? ' ' + cls : '')); d.append(...k.flat().filter(x => x != null)); L.push(d); };
+  const name = () => ch(s.name, (x, t) => { x.name = t; }, { label: 'Name', trust: { [s.name]: s.trust || 'fact' } });
+  const call = () => [ch(s.tool, (x, t) => { x.tool = t; }, { label: 'Tool' }), '(', ch(s.args, (x, t) => { x.args = t; }, { label: 'What is passed', list: 'values' }), ')'];
+  const range = (v, set, label) => { const m = /^(\S+)\.\.(\S+)$/.exec(v); return m && [' from ', ch(m[1], (x, t) => set(x, t + '..' + m[2]), { label: label + ', from' }), ' to ', ch(m[2], (x, t) => set(x, m[1] + '..' + t), { label: label + ', to' })]; };
+  const tests = (S, word) => S.forEach((t, i) => row('in', (i ? 'and ' : word + ' '), el('span', 'chip', tint(t.left + ' ' + t.op + ' ' + t.right, T))));
+  if (s.kind === 'read') {
+    row('', 'Read ', name(), ' from ', ch(s.party, (x, t) => { x.party = t; }, { label: 'System', list: 'system' }), ' using ', call());
+    if (s.type && !s.type.includes('\n')) row('in', 'as ', ch(s.type, (x, t) => { x.type = t; }, { label: 'Type' }));
+  } else if (s.kind === 'claim') {
+    row('', ch(s.party, (x, t) => { x.party = t; }, { label: 'Agent', list: 'agent' }), ' claims ', name(), ' using ', call());
+    const r = range(s.type, (x, v) => { x.type = v; }, 'What an answer may be');
+    if (r) row('in', 'taken only', r);
+    else if (s.type.includes('\n')) row('in', 'taken only with the fields ', el('span', 'chip', s.type.split('\n').map(x => x.trim()).join(', ')));
+    else if (s.type) row('in', 'taken only as ', ch(s.type, (x, t) => { x.type = t; }, { label: 'What an answer may be' }));
+  } else if (s.kind === 'calc') row('', 'Work out ', name(), ' = ', ch(s.value, (x, t) => { x.value = t; }, { label: 'Calculation', list: 'values' }));
+  else if (s.kind === 'each') row('', 'For each ', name(), ' in ', ch(s.value, (x, t) => { x.value = t; }, { label: 'Goes through', list: 'values' }), ', do the steps inside');
+  else if (s.kind === 'effect') {
+    row('', 'Tell ', ch(s.party, (x, t) => { x.party = t; }, { label: 'System', list: 'system' }), ' to ', call());
+    tests(s.tests, 'only if');
+  } else if (s.kind === 'decision') {
+    row('', 'Decide ', name());
+    s.answers.forEach((a, i) => {
+      const at = f => (x, t) => f(x.answers[i], t), who = ch(a.who, at((y, t) => { y.who = t; }), { label: 'Authority', list: 'authority' });
+      if (a.allow) {
+        const r = range(a.in, (x, v) => { x.answers[i].in = v; }, 'The range');
+        row('in', who, ' allows ', ch(a.value, at((y, t) => { y.value = t; }), { label: 'What is allowed', list: 'values' }), r || (a.in ? [' in ', ch(a.in, at((y, t) => { y.in = t; }), { label: 'The range' })] : null), ' in advance');
+        tests(a.tests, 'if');
+        if (a.total) row('in2', 'at most ', ch(a.total, at((y, t) => { y.total = t; }), { label: 'Max per day, added up' }), ' a day in total');
+        if (a.times) row('in2', 'at most ', ch(a.times, at((y, t) => { y.times = t; }), { label: 'Max times per day' }), ' times a day');
+      } else {
+        row('in', i ? 'Otherwise ' : null, who, ' decides: ', ch(a.value.split(' | ').join(' or '), at((y, t) => { y.value = t.split(/\s+or\s+|\s*\|\s*/).join(' | '); }), { label: 'The choices', raw: a.value }));
+        tests(a.tests, 'asked only if');
+      }
+    });
   }
-  if (state.mode === 'build') {
+  return L;
+}
+function card(c, s, seen, pre) {
+  const m = MARK[s.kind], build = state.mode === 'build', cls = 'node ' + s.kind + (s.trust === 'claim' ? ' t-claim' : '');
+  const n = build ? el('div', cls) : btn('', cls, () => choose(c, s)), say = el('span', 'say');
+  say.append(...lines(s));
+  n.append(mark(m), say);
+  if (build) {
+    const more = btn('Edit', 'more', () => choose(c, s));
+    more.setAttribute('aria-label', 'Edit this ' + KINDS[s.kind] + ', move it, remove it or add a step after it');
+    more.setAttribute('aria-expanded', state.sel === s.line);
+    n.append(more);
     if (result && !result.ok && result.line >= s.line && result.line < s.end && !(s.body.length && result.line > s.line)) n.classList.add('bad');
   } else {
     const a = dbg.out && dbg.out.ask, asking = a && a.case === c.name && a.step === pre + s.key;
@@ -518,9 +593,9 @@ function card(c, s, seen, pre) {
       else if (seen.kind === 'refused') n.append(el('span', 'v', 'refused'));
       else n.append(el('span', 'v', seen.kind === 'did' ? inside(seen.call) : plainly(seen.value)));
     }
+    n.setAttribute('aria-expanded', state.sel === s.line);
   }
   if (state.sel === s.line) n.classList.add('on');
-  n.setAttribute('aria-expanded', state.sel === s.line);
   return n;
 }
 const inside = call => call.slice(call.indexOf('(') + 1, -1);
@@ -536,53 +611,11 @@ function open(s, pre) {
 }
 function choose(c, s) {
   state.party = '';
+  state.oops = null;
   if (state.sel === s.line) { state.sel = null; state.draft = null; }
   else { state.sel = s.line; state.draft = state.mode === 'build' ? { change: { do: 'set', line: s.line, step: copy({ ...s, body: [], wires: [] }) } } : null; }
   draw();
 }
-
-// The lines: out of the right side of a card, down beside its lane, and into every step that uses the value.
-const COLOR = { fact: '#8B857B', claim: '#F4511E', decided: '#161514' };
-function wireAll() { document.querySelectorAll('#pic .flow').forEach(wire); }
-function wire(f) {
-  const svg = f.querySelector('svg'), box = f.getBoundingClientRect(), NS = svg.namespaceURI;
-  svg.textContent = '';
-  const find = (scope, n) => { for (; scope; scope = scope.up) if (scope.names[n]) return scope.names[n]; return null; };
-  const R = n => { const r = n.node.getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top }; };
-  const from = new Map(), into = new Map();
-  f.nodes.forEach(n => (n.s.wires || []).forEach(w => {
-    const src = find(n.scope, w.from);
-    if (!src || src === n) return;
-    if (!from.has(src)) from.set(src, []);
-    if (!into.has(n)) into.set(n, []);
-    const x = { src, to: n, w }; from.get(src).push(x); into.get(n).push(x);
-  }));
-  into.forEach(L => { // where each line enters, left and right counted apart
-    ['l', 'r'].forEach(side => {
-      const M = L.filter(x => (x.to.lane > x.src.lane ? 'l' : 'r') === side), r = R(L[0].to), gap = Math.min(9, (r.b - r.t - 18) / Math.max(1, M.length - 1));
-      M.sort((a, b) => a.src.lane - b.src.lane).forEach((x, i) => { x.side = side; x.y = r.t + (side === 'l' ? 12 : 9) + i * gap; });
-    });
-  });
-  const slots = [[], [], [], []], wide = (R(f.nodes[0]).l >= 0) && (f.clientWidth / 4 - 2);
-  const list = [...from].map(([src, L]) => ({ src, L, a: R(src) })).sort((a, b) => a.a.t - b.a.t);
-  const path = (d, color, w, dash) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', color); p.setAttribute('stroke-width', w); if (dash) p.setAttribute('stroke-dasharray', '3 3'); svg.append(p); };
-  list.forEach(({ src, L, a }) => {
-    const y0 = a.b - 11, end = Math.max(...L.map(x => x.y)), taken = slots[src.lane];
-    let k = 0;
-    while (taken[k] !== undefined && taken[k] > y0 - 4) k++;
-    taken[k] = end;
-    const room = f.clientWidth / 4 * (src.lane + 1) - a.r, x = a.r + Math.min(5 + k * (room > 20 ? 6 : 3.5), room - 2);
-    L.forEach(({ to, w, side, y }) => {
-      const t = R(to), bad = to.node.classList.contains('bad') && w.trust === 'claim', live = state.mode === 'build' || src.seen || src.s.wires.length === 0 && src.s.trust === 'claim';
-      const e = side === 'l' ? t.l - 5 : t.r + 5, d = e > x ? 1 : -1, r = Math.min(5, Math.abs(e - x), Math.max(0, y - y0));
-      const color = bad ? '#C8390B' : live ? COLOR[w.trust] : '#D8D0C2';
-      path(`M${a.r} ${y0}H${x - Math.min(4, x - a.r)}Q${x} ${y0} ${x} ${y0 + Math.min(4, y - y0)}V${y - r}Q${x} ${y} ${x + d * r} ${y}H${e}`, color, bad ? 3 : 1.7, w.test && !bad);
-      path(`M${e - d * 0.5} ${y - 3.5}L${e + d * 4.5} ${y}L${e - d * 0.5} ${y + 3.5}`, color, bad ? 3 : 1.7);
-    });
-  });
-}
-new ResizeObserver(wireAll).observe($('pic'));
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(wireAll);
 
 // ---- the builder ----
 const ABOUT = {

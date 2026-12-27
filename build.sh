@@ -13,5 +13,5 @@ cp site/index.html site/manual.html site/architecture.html site/owe-film.mp4 sit
 cp site/play/index.html site/play/owe.wasm site/play/wasm_exec.js site/play/examples.js _site/play/
 # The playground contains the Go runtime, so the site carries Go's license beside Owe's.
 cp LICENSE NOTICE _site/
-cp "$(go env GOROOT)/LICENSE" _site/licenses/go-LICENSE.txt
+cp site/licenses/go-LICENSE.txt _site/licenses/
 ls -la _site _site/play
