@@ -196,8 +196,8 @@ dt.c{white-space:pre}
     paid  <i class="m r">=</i> <u>Shop</u>.amount_paid(order)
     offer <i class="m c">?</i> <u>Helper</u>.refund_due(order, paid) <b>as</b> 0..paid
     pay   <i class="m d">!</i> <u>Manager</u> <b>allows</b> offer <b>in</b> 0..20
-              <b>max</b> 200/<b>day</b>
-          <i class="m d">!</i> <u>Manager</u> <b>decides</b> offer | 0
+              <b>max total</b> 200/<b>day</b>
+          <b>otherwise</b> <u>Manager</u> <b>decides</b> offer | 0
     <i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: pay)</pre>
 </div>
 <div>
@@ -251,8 +251,8 @@ dt.c{white-space:pre}
 <div><dt class="c">    paid  <i class="m r">=</i> <u>Shop</u>.amount_paid(order)</dt><dd><b>Read</b> what the customer paid</dd></div>
 <div><dt class="c">    offer <i class="m c">?</i> <u>Helper</u>.refund_due(order, paid) <b>as</b> 0..paid</dt><dd><b>Claim</b> the agent offers from 0 to what was paid</dd></div>
 <div><dt class="c">    pay   <i class="m d">!</i> <u>Manager</u> <b>allows</b> offer <b>in</b> 0..20</dt><dd><b>Decision in advance</b> up to 20, nobody is asked</dd></div>
-<div><dt class="c">              <b>max</b> 200/<b>day</b></dt><dd><b>Limit</b> until such refunds reach 200 in a day</dd></div>
-<div><dt class="c">          <i class="m d">!</i> <u>Manager</u> <b>decides</b> offer | 0</dt><dd><b>Decision when asked</b> otherwise, the offer or 0</dd></div>
+<div><dt class="c">              <b>max total</b> 200/<b>day</b></dt><dd><b>Limit</b> until such refunds reach 200 in a day</dd></div>
+<div><dt class="c">          <b>otherwise</b> <u>Manager</u> <b>decides</b> offer | 0</dt><dd><b>Decision when asked</b> every other case: the offer or 0</dd></div>
 <div><dt class="c">    <i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: pay)</dt><dd><b>Effect</b> the shop settles the order as decided</dd></div>
 </dl></div>
 </div>
@@ -296,7 +296,7 @@ dt.c{white-space:pre}
 </section>
 
 <section class="links" aria-label="Links">
-<a class="card" href="play/"><h3>Playground</h3><p>Write, build, check and debug a program, with 21 examples to start from</p></a>
+<a class="card" href="play/"><h3>Playground</h3><p>Set limits and try cases without code, or write and debug the program, with 21 examples</p></a>
 <a class="card" href="manual.html"><h3>Manual</h3><p>The whole language, from the first program to the grammar</p></a>
 <a class="card" href="architecture.html"><h3>Architecture</h3><p>Where Owe fits around an agent, in one picture</p></a>
 <a class="card" href="https://github.com/swamichandra/owe"><h3>Code</h3><p>The checker, a reference runtime and a log verifier, in Go. Open source on GitHub</p></a>

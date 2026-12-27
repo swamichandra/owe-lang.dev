@@ -11,7 +11,7 @@ window.OWE_EXAMPLES = [
     "A7"
    ]
   },
-  "src": "party Customer\nauthority Manager, Director\nagent Helper\n    owner: Manager\nsystem Shop\n\nowe refund\n    to: Customer\n    input: order\n    owner: Manager\n    due: 2d\n    done: Shop.is_settled(order)\n    escalate: Director\n\n    paid  = Shop.amount_paid(order)\n    offer ? Helper.refund_due(order, paid) as 0..paid\n    pay   ! Manager allows offer in 0..20\n              max 200/day\n          ! Manager decides offer | 0\n    > Shop.settle(order, amount: pay)\n"
+  "src": "party Customer\nauthority Manager, Director\nagent Helper\n    owner: Manager\nsystem Shop\n\nowe refund\n    to: Customer\n    input: order\n    owner: Manager\n    due: 2d\n    done: Shop.is_settled(order)\n    escalate: Director\n\n    paid  = Shop.amount_paid(order)\n    offer ? Helper.refund_due(order, paid) as 0..paid\n    pay   ! Manager allows offer in 0..20\n              max total 200/day\n          otherwise Manager decides offer | 0\n    > Shop.settle(order, amount: pay)\n"
  },
  {
   "file": "first.owe",
@@ -22,7 +22,7 @@ window.OWE_EXAMPLES = [
     "T1"
    ]
   },
-  "src": "party Customer\nauthority CareLead, RiskHead, Director\nagent Fraud, Support\n    owner: CareLead\nsystem Orders, Till\n\nowe refund\n    to: Customer\n    input: ticket\n    owner: CareLead\n    due: 2d\n    done: Orders.is_closed(ticket)\n    escalate: Director\n\n    order = Orders.find(ticket)\n    risk  ? Fraud.assess(order) as \"low\" | \"high\"\n    offer ? Support.propose(order, risk) as 0..order.paid\n    pay   ! RiskHead allows offer in 0..50\n              if risk is \"low\"\n          ! CareLead decides offer | 0\n    > Till.refund(ticket, amount: pay)\n"
+  "src": "party Customer\nauthority CareLead, RiskHead, Director\nagent Fraud, Support\n    owner: CareLead\nsystem Orders, Till\n\nowe refund\n    to: Customer\n    input: ticket\n    owner: CareLead\n    due: 2d\n    done: Orders.is_closed(ticket)\n    escalate: Director\n\n    order = Orders.find(ticket)\n    risk  ? Fraud.assess(order) as \"low\" | \"high\"\n    offer ? Support.propose(order, risk) as 0..order.paid\n    pay   ! RiskHead allows offer in 0..50\n              if risk is \"low\"\n              max total 1000/day\n          otherwise CareLead decides offer | 0\n    > Till.refund(ticket, amount: pay)\n"
  },
  {
   "file": "refund.owe",
@@ -33,7 +33,7 @@ window.OWE_EXAMPLES = [
     "T1"
    ]
   },
-  "src": "# The refund with a third agent. All three of them only say things, and the limits are set against what the order system says.\nparty Customer\nauthority CareLead, RiskHead, Director\nagent Fraud, Policy, Support\n    owner: CareLead\nsystem Orders, Till\n\nowe refund\n    to: Customer\n    input: ticket\n    owner: CareLead\n    due: 2d\n    done: Orders.is_closed(ticket)\n    escalate: Director\n\n    order = Orders.find(ticket)\n    risk  ? Fraud.assess(order) as \"low\" | \"high\"\n    fits  ? Policy.check(order) as \"yes\" | \"no\"\n    offer ? Support.propose(order, risk, fits) as 0..order.paid\n    pay   ! RiskHead allows offer in 0..50\n              if risk is \"low\"\n              and fits is \"yes\"\n          ! CareLead decides offer | 0\n    > Till.refund(ticket, amount: pay)\n"
+  "src": "# The refund with a third agent. All three of them only say things, and the limits are set against what the order system says.\nparty Customer\nauthority CareLead, RiskHead, Director\nagent Fraud, Policy, Support\n    owner: CareLead\nsystem Orders, Till\n\nowe refund\n    to: Customer\n    input: ticket\n    owner: CareLead\n    due: 2d\n    done: Orders.is_closed(ticket)\n    escalate: Director\n\n    order = Orders.find(ticket)\n    risk  ? Fraud.assess(order) as \"low\" | \"high\"\n    fits  ? Policy.check(order) as \"yes\" | \"no\"\n    offer ? Support.propose(order, risk, fits) as 0..order.paid\n    pay   ! RiskHead allows offer in 0..50\n              if risk is \"low\"\n              and fits is \"yes\"\n              max total 1000/day\n          otherwise CareLead decides offer | 0\n    > Till.refund(ticket, amount: pay)\n"
  },
  {
   "file": "expense.owe",
@@ -44,7 +44,7 @@ window.OWE_EXAMPLES = [
     "C2"
    ]
   },
-  "src": "# The person who decides is looked up. Nobody approves their own claim.\nparty Employee\nauthority Manager, Finance, Audit, Head\nagent Checker\n    owner: Finance\nsystem Hr, Expenses\n\nowe reimbursement\n    to: Employee\n    input: claim\n    owner: Finance\n    due: 5d\n    done: Expenses.is_settled(claim)\n    escalate: Head\n\n    form = Expenses.find(claim)\n    boss = Hr.manager(form.employee) as Manager\n    fits ? Checker.check(form) as \"yes\" | \"no\" | \"unsure\"\n    ok   ! Audit allows \"yes\"\n             if form.total <= 75\n             and fits is \"yes\"\n             max 30 times/day\n         ! boss decides \"yes\" | \"no\"\n             if boss is not form.employee\n         ! Head decides \"yes\" | \"no\"\n    > Expenses.pay(claim)\n        if ok is \"yes\"\n    > Expenses.refuse(claim)\n        if ok is \"no\"\n"
+  "src": "# The person who decides is looked up. Nobody approves their own claim.\nparty Employee\nauthority Manager, Finance, Audit, Head\nagent Checker\n    owner: Finance\nsystem Hr, Expenses\n\nowe reimbursement\n    to: Employee\n    input: claim\n    owner: Finance\n    due: 5d\n    done: Expenses.is_settled(claim)\n    escalate: Head\n\n    form = Expenses.find(claim)\n    boss = Hr.manager(form.employee) as Manager\n    fits ? Checker.check(form) as \"yes\" | \"no\" | \"unsure\"\n    ok   ! Audit allows \"yes\"\n             if form.total <= 75\n             and fits is \"yes\"\n             max 30 times/day\n         otherwise boss decides \"yes\" | \"no\"\n             if boss is not form.employee\n         otherwise Head decides \"yes\" | \"no\"\n    > Expenses.pay(claim)\n        if ok is \"yes\"\n    > Expenses.refuse(claim)\n        if ok is \"no\"\n"
  },
  {
   "file": "invoice.owe",
@@ -55,7 +55,7 @@ window.OWE_EXAMPLES = [
     "S1"
    ]
   },
-  "src": "# An agent reads an invoice. Small ones that match the order are paid. Large ones go to the CFO.\nparty Supplier\nauthority Payables, Controller, Cfo\nagent Reader\n    owner: Payables\nsystem Scans, Ledger, Bank\n\nowe payment\n    to: Supplier\n    input: scan\n    owner: Payables\n    due: 5d\n    done: Ledger.is_paid(scan)\n    escalate: Cfo\n\n    page  = Scans.open(scan)\n    order = Ledger.order_for(scan) as\n        supplier: text\n        lines: list of number\n    bill  ? Reader.read(page) as\n        supplier: text\n        amount: 0..1000000\n        lines: list of text\n    pay   ! Controller allows bill.amount in 0..500\n              if bill.amount is sum of order.lines\n              max 5000/day\n          ! Cfo decides bill.amount | 0\n              if bill.amount > 50000\n          ! Payables decides bill.amount | 0\n    > Bank.pay(order.supplier, amount: pay)\n        if pay is not 0\n    > Ledger.reject(scan)\n        if pay is 0\n"
+  "src": "# An agent reads an invoice. Small ones that match the order are paid. Large ones go to the CFO.\nparty Supplier\nauthority Payables, Controller, Cfo\nagent Reader\n    owner: Payables\nsystem Scans, Ledger, Bank\n\nowe payment\n    to: Supplier\n    input: scan\n    owner: Payables\n    due: 5d\n    done: Ledger.is_paid(scan)\n    escalate: Cfo\n\n    page  = Scans.open(scan)\n    order = Ledger.order_for(scan) as\n        supplier: text\n        lines: list of number\n    bill  ? Reader.read(page) as\n        supplier: text\n        amount: 0..1000000\n        lines: list of text\n    pay   ! Controller allows bill.amount in 0..500\n              if bill.amount is sum of order.lines\n              max total 5000/day\n          otherwise Cfo decides bill.amount | 0\n              if bill.amount > 50000\n          otherwise Payables decides bill.amount | 0\n    > Bank.pay(order.supplier, amount: pay)\n        if pay is not 0\n    > Ledger.reject(scan)\n        if pay is 0\n"
  },
  {
   "file": "wire.owe",
@@ -77,7 +77,7 @@ window.OWE_EXAMPLES = [
     "N1"
    ]
   },
-  "src": "# A purchase order. The buyer decides, and finance has to agree unless it is small and from the supplier the request names.\nparty Requester\nauthority Buyer, Finance, Cfo, Stores\nagent Sourcer\n    owner: Buyer\nsystem Suppliers, Purchasing\n\nowe purchase\n    to: Requester\n    input: need\n    owner: Buyer\n    due: 3d\n    done: Purchasing.is_settled(need)\n    escalate: Cfo\n\n    want   = Purchasing.need(need)\n    quote  ? Sourcer.quote(want) as\n        supplier: text\n        total: 0..want.budget\n    known  = Suppliers.approved(quote.supplier) as \"yes\" | \"no\"\n    first  ! Buyer decides \"order\" | \"stop\"\n    second ! Stores allows \"order\"\n               if quote.total <= 5000\n               and quote.supplier is want.supplier\n               and known is \"yes\"\n               and first is \"order\"\n           ! Finance decides \"order\" | \"stop\"\n    > Purchasing.order(need, quote.supplier, quote.total)\n        if first is \"order\"\n        and second is \"order\"\n    > Purchasing.cancel(need)\n        if first is \"stop\"\n    > Purchasing.cancel(need)\n        if first is \"order\"\n        and second is \"stop\"\n"
+  "src": "# A purchase order. The buyer decides, and finance has to agree unless it is small and from the supplier the request names.\nparty Requester\nauthority Buyer, Finance, Cfo, Stores\nagent Sourcer\n    owner: Buyer\nsystem Suppliers, Purchasing\n\nowe purchase\n    to: Requester\n    input: need\n    owner: Buyer\n    due: 3d\n    done: Purchasing.is_settled(need)\n    escalate: Cfo\n\n    want   = Purchasing.need(need)\n    quote  ? Sourcer.quote(want) as\n        supplier: text\n        total: 0..want.budget\n    known  = Suppliers.approved(quote.supplier) as \"yes\" | \"no\"\n    first  ! Buyer decides \"order\" | \"stop\"\n    second ! Stores allows \"order\"\n               if quote.total <= 5000\n               and quote.supplier is want.supplier\n               and known is \"yes\"\n               and first is \"order\"\n               max 20 times/day\n           otherwise Finance decides \"order\" | \"stop\"\n    > Purchasing.order(need, quote.supplier, quote.total)\n        if first is \"order\"\n        and second is \"order\"\n    > Purchasing.cancel(need)\n        if first is \"stop\"\n    > Purchasing.cancel(need)\n        if first is \"order\"\n        and second is \"stop\"\n"
  },
  {
   "file": "claim.owe",
@@ -88,7 +88,7 @@ window.OWE_EXAMPLES = [
     "C1"
    ]
   },
-  "src": "# An insurance claim. Small, clean claims are paid at once, and the day has a total.\nparty Policyholder\nauthority Adjuster, ClaimsHead\nagent Assessor, Fraud\n    owner: Adjuster\nsystem Policies, Payments\n\nowe claim_payment\n    to: Policyholder\n    input: claim\n    owner: Adjuster\n    due: 10d\n    done: Payments.is_settled(claim)\n    escalate: ClaimsHead\n\n    cover  = Policies.cover(claim) as\n        limit: number\n        excess: number\n    risk   ? Fraud.screen(claim) as \"low\" | \"high\"\n    figure ? Assessor.assess(claim, cover) as 0..cover.limit\n    pay    ! ClaimsHead allows figure in 0..1000\n               if risk is \"low\"\n               max 20000/day\n           ! Adjuster decides figure | 0\n    > Payments.pay(claim, amount: pay)\n        if pay is not 0\n    > Payments.decline(claim)\n        if pay is 0\n"
+  "src": "# An insurance claim. Small, clean claims are paid at once, and the day has a total.\nparty Policyholder\nauthority Adjuster, ClaimsHead\nagent Assessor, Fraud\n    owner: Adjuster\nsystem Policies, Payments\n\nowe claim_payment\n    to: Policyholder\n    input: claim\n    owner: Adjuster\n    due: 10d\n    done: Payments.is_settled(claim)\n    escalate: ClaimsHead\n\n    cover  = Policies.cover(claim) as\n        limit: number\n        excess: number\n    risk   ? Fraud.screen(claim) as \"low\" | \"high\"\n    figure ? Assessor.assess(claim, cover) as 0..cover.limit\n    pay    ! ClaimsHead allows figure in 0..1000\n               if risk is \"low\"\n               max total 20000/day\n           otherwise Adjuster decides figure | 0\n    > Payments.pay(claim, amount: pay)\n        if pay is not 0\n    > Payments.decline(claim)\n        if pay is 0\n"
  },
  {
   "file": "loan.owe",
@@ -110,7 +110,7 @@ window.OWE_EXAMPLES = [
     "D1"
    ]
   },
-  "src": "# An agent proposes a discount. Small ones are allowed in advance, up to a total for the day.\nparty Customer\nauthority Sales, Director\nagent Quoter\n    owner: Sales\nsystem Crm, Billing\n\nowe quote\n    to: Customer\n    input: deal\n    owner: Sales\n    due: 2d\n    done: Billing.is_quoted(deal)\n    escalate: Director\n\n    full  = Crm.price(deal) as number\n    cap   = full * 0.3\n    small = full * 0.1\n    cut   ? Quoter.discount(deal, full) as 0..cap\n    off   ! Director allows cut in 0..small\n              max 5000/day\n          ! Sales decides cut | 0\n    price = full - off\n    > Billing.quote(deal, price)\n"
+  "src": "# An agent proposes a discount. Small ones are allowed in advance, up to a total for the day.\nparty Customer\nauthority Sales, Director\nagent Quoter\n    owner: Sales\nsystem Crm, Billing\n\nowe quote\n    to: Customer\n    input: deal\n    owner: Sales\n    due: 2d\n    done: Billing.is_quoted(deal)\n    escalate: Director\n\n    full  = Crm.price(deal) as number\n    cap   = full * 0.3\n    small = full * 0.1\n    cut   ? Quoter.discount(deal, full) as 0..cap\n    off   ! Director allows cut in 0..small\n              max total 5000/day\n          otherwise Sales decides cut | 0\n    price = full - off\n    > Billing.quote(deal, price)\n"
  },
  {
   "file": "markdown.owe",
@@ -121,7 +121,7 @@ window.OWE_EXAMPLES = [
     "I1"
    ]
   },
-  "src": "# A price cut in a shop. The cut is limited by the margin, which the agent doesn't choose.\nparty Store\nauthority Buyer, Head\nagent Pricer\n    owner: Buyer\nsystem Catalog\n\nowe price_cut\n    to: Store\n    input: item\n    owner: Buyer\n    due: 1d\n    done: Catalog.is_priced(item)\n    escalate: Head\n\n    now   = Catalog.price(item) as\n        price: number\n        cost: number\n    room  = now.price - now.cost\n    small = now.price * 0.1\n    cut   ? Pricer.cut(item, now) as 0..room\n    off   ! Head allows cut in 0..small\n              max 2000/day\n          ! Buyer decides cut | 0\n    price = now.price - off\n    > Catalog.set(item, price)\n"
+  "src": "# A price cut in a shop. The cut is limited by the margin, which the agent doesn't choose.\nparty Store\nauthority Buyer, Head\nagent Pricer\n    owner: Buyer\nsystem Catalog\n\nowe price_cut\n    to: Store\n    input: item\n    owner: Buyer\n    due: 1d\n    done: Catalog.is_priced(item)\n    escalate: Head\n\n    now   = Catalog.price(item) as\n        price: number\n        cost: number\n    room  = now.price - now.cost\n    small = now.price * 0.1\n    cut   ? Pricer.cut(item, now) as 0..room\n    off   ! Head allows cut in 0..small\n              max total 2000/day\n          otherwise Buyer decides cut | 0\n    price = now.price - off\n    > Catalog.set(item, price)\n"
  },
  {
   "file": "release.owe",
@@ -132,7 +132,7 @@ window.OWE_EXAMPLES = [
     "C1"
    ]
   },
-  "src": "# A release. The scanner only says what it thinks. Security decides, and the release rests on that decision and on the tests.\nparty Users\nauthority Developer, Security, Operations, Cto\nagent Scanner\n    owner: Security\nsystem Ci, Prod\n\nowe release\n    to: Users\n    input: change\n    owner: Developer\n    due: 1d\n    done: Prod.is_settled(change)\n    escalate: Cto\n\n    tests  = Ci.tests(change)\n    diff   = Ci.diff(change)\n    risk   ? Scanner.read(diff) as \"low\" | \"high\"\n    review ! Security decides \"safe\" | \"unsafe\"\n    go     ! Operations allows \"ship\"\n               if tests.failed is 0\n               and review is \"safe\"\n           ! Developer decides \"ship\" | \"stop\"\n    > Prod.release(change)\n        if go is \"ship\"\n    > Prod.cancel(change)\n        if go is \"stop\"\n"
+  "src": "# A release. The scanner only says what it thinks. Security decides, and the release rests on that decision and on the tests.\nparty Users\nauthority Developer, Security, Operations, Cto\nagent Scanner\n    owner: Security\nsystem Ci, Prod\n\nowe release\n    to: Users\n    input: change\n    owner: Developer\n    due: 1d\n    done: Prod.is_settled(change)\n    escalate: Cto\n\n    tests  = Ci.tests(change)\n    diff   = Ci.diff(change)\n    risk   ? Scanner.read(diff) as \"low\" | \"high\"\n    review ! Security decides \"safe\" | \"unsafe\"\n    go     ! Operations allows \"ship\"\n               if tests.failed is 0\n               and review is \"safe\"\n               max 10 times/day\n           otherwise Developer decides \"ship\" | \"stop\"\n    > Prod.release(change)\n        if go is \"ship\"\n    > Prod.cancel(change)\n        if go is \"stop\"\n"
  },
  {
   "file": "access.owe",
@@ -143,7 +143,7 @@ window.OWE_EXAMPLES = [
     "T1"
    ]
   },
-  "src": "# IT access. A routine role is granted at once, and anything else goes to the owner of the system.\nparty Employee\nauthority Owner, Security\nagent Clerk\n    owner: Owner\nsystem Directory, Tickets\n\nowe access\n    to: Employee\n    input: ticket\n    owner: Owner\n    due: 1d\n    done: Tickets.is_closed(ticket)\n    escalate: Security\n\n    ask     = Tickets.find(ticket)\n    routine = Directory.routine(ask.person, ask.role) as \"yes\" | \"no\"\n    fits    ? Clerk.review(ask) as \"yes\" | \"no\"\n    grant   ! Owner allows \"yes\"\n                if routine is \"yes\"\n                and fits is \"yes\"\n            ! Owner decides \"yes\" | \"no\"\n    > Directory.grant(ask.person, ask.role)\n        if grant is \"yes\"\n    > Tickets.refuse(ticket)\n        if grant is \"no\"\n"
+  "src": "# IT access. A routine role is granted at once, and anything else goes to the owner of the system.\nparty Employee\nauthority Owner, Security\nagent Clerk\n    owner: Owner\nsystem Directory, Tickets\n\nowe access\n    to: Employee\n    input: ticket\n    owner: Owner\n    due: 1d\n    done: Tickets.is_closed(ticket)\n    escalate: Security\n\n    ask     = Tickets.find(ticket)\n    routine = Directory.routine(ask.person, ask.role) as \"yes\" | \"no\"\n    fits    ? Clerk.review(ask) as \"yes\" | \"no\"\n    grant   ! Owner allows \"yes\"\n                if routine is \"yes\"\n                and fits is \"yes\"\n                max 50 times/day\n            otherwise Owner decides \"yes\" | \"no\"\n    > Directory.grant(ask.person, ask.role)\n        if grant is \"yes\"\n    > Tickets.refuse(ticket)\n        if grant is \"no\"\n"
  },
  {
   "file": "isolate.owe",
@@ -154,7 +154,7 @@ window.OWE_EXAMPLES = [
     "A1"
    ]
   },
-  "src": "# A security alert. A workstation is cut off from the network at once, and a server needs the person on call.\nparty Business\nauthority OnCall, Ciso\nagent Triage\n    owner: OnCall\nsystem Fleet\n\nowe containment\n    to: Business\n    input: alert\n    owner: OnCall\n    due: 15m\n    done: Fleet.is_handled(alert)\n    escalate: Ciso\n\n    host  = Fleet.host(alert) as\n        kind: \"workstation\" | \"server\"\n        name: text\n    grade ? Triage.grade(alert, host) as \"low\" | \"high\"\n    call  ! Ciso allows \"isolate\"\n              if host.kind is \"workstation\"\n              and grade is \"high\"\n              max 25 times/day\n          ! OnCall decides \"isolate\" | \"watch\"\n    > Fleet.isolate(host.name)\n        if call is \"isolate\"\n    > Fleet.watch(host.name)\n        if call is \"watch\"\n"
+  "src": "# A security alert. A workstation is cut off from the network at once, and a server needs the person on call.\nparty Business\nauthority OnCall, Ciso\nagent Triage\n    owner: OnCall\nsystem Fleet\n\nowe containment\n    to: Business\n    input: alert\n    owner: OnCall\n    due: 15m\n    done: Fleet.is_handled(alert)\n    escalate: Ciso\n\n    host  = Fleet.host(alert) as\n        kind: \"workstation\" | \"server\"\n        name: text\n    grade ? Triage.grade(alert, host) as \"low\" | \"high\"\n    call  ! Ciso allows \"isolate\"\n              if host.kind is \"workstation\"\n              and grade is \"high\"\n              max 25 times/day\n          otherwise OnCall decides \"isolate\" | \"watch\"\n    > Fleet.isolate(host.name)\n        if call is \"isolate\"\n    > Fleet.watch(host.name)\n        if call is \"watch\"\n"
  },
  {
   "file": "scale.owe",
@@ -165,7 +165,7 @@ window.OWE_EXAMPLES = [
     "A1"
    ]
   },
-  "src": "# Cloud capacity. The agent may add a few machines by itself, within a number of machines per day.\nparty Users\nauthority OnCall, Manager\nagent Planner\n    owner: OnCall\nsystem Cluster\n\nowe capacity\n    to: Users\n    input: alert\n    owner: OnCall\n    due: 30m\n    done: Cluster.is_settled(alert)\n    escalate: Manager\n\n    load = Cluster.load(alert)\n    add  ? Planner.plan(load) as 0..load.room\n    go   ! Manager allows add in 0..5\n             max 40/day\n         ! OnCall decides add | 0\n    > Cluster.add(alert, machines: go)\n"
+  "src": "# Cloud capacity. The agent may add a few machines by itself, within a number of machines per day.\nparty Users\nauthority OnCall, Manager\nagent Planner\n    owner: OnCall\nsystem Cluster\n\nowe capacity\n    to: Users\n    input: alert\n    owner: OnCall\n    due: 30m\n    done: Cluster.is_settled(alert)\n    escalate: Manager\n\n    load = Cluster.load(alert)\n    add  ? Planner.plan(load) as 0..load.room\n    go   ! Manager allows add in 0..5\n             max total 40/day\n         otherwise OnCall decides add | 0\n    > Cluster.add(alert, machines: go)\n"
  },
  {
   "file": "model_review.owe",
@@ -177,7 +177,7 @@ window.OWE_EXAMPLES = [
     "march"
    ]
   },
-  "src": "# An AI model already in use. Someone decides each month whether it stays.\nauthority Owner, Risk, Board\nsystem Models\n\nowe model_review\n    to: Risk\n    input: model, month\n    owner: Owner\n    due: 30d\n    done: Models.is_reviewed(model, month)\n    escalate: Board\n\n    report = Models.results(model, month)\n    call   ! Risk allows \"limit\"\n               if report.drift > 0.1\n           ! Owner decides \"keep\" | \"limit\" | \"stop\"\n    > Models.set(model, month, call)\n"
+  "src": "# An AI model already in use. Someone decides each month whether it stays.\nauthority Owner, Risk, Board\nsystem Models\n\nowe model_review\n    to: Risk\n    input: model, month\n    owner: Owner\n    due: 30d\n    done: Models.is_reviewed(model, month)\n    escalate: Board\n\n    report = Models.results(model, month)\n    call   ! Risk allows \"limit\"\n               if report.drift > 0.1\n               max 5 times/day\n           otherwise Owner decides \"keep\" | \"limit\" | \"stop\"\n    > Models.set(model, month, call)\n"
  },
  {
   "file": "contract.owe",
@@ -199,7 +199,7 @@ window.OWE_EXAMPLES = [
     "P1"
    ]
   },
-  "src": "# A job offer. Pay inside the band needs the recruiter, and pay above its middle needs the head of the department.\nparty Candidate\nauthority Recruiter, DeptHead\nagent Drafter\n    owner: Recruiter\nsystem Bands, Offers\n\nowe job_offer\n    to: Candidate\n    input: candidate\n    owner: Recruiter\n    due: 3d\n    done: Offers.is_sent(candidate)\n    escalate: DeptHead\n\n    band = Bands.find(candidate) as\n        low: number\n        mid: number\n        high: number\n    pay  ? Drafter.propose(candidate, band) as band.low..band.high\n    call ! DeptHead decides pay | 0\n             if pay > band.mid\n         ! Recruiter decides pay | 0\n    > Offers.send(candidate, salary: call)\n        if call is not 0\n    > Offers.close(candidate)\n        if call is 0\n"
+  "src": "# A job offer. Pay inside the band needs the recruiter, and pay above its middle needs the head of the department.\nparty Candidate\nauthority Recruiter, DeptHead\nagent Drafter\n    owner: Recruiter\nsystem Bands, Offers\n\nowe job_offer\n    to: Candidate\n    input: candidate\n    owner: Recruiter\n    due: 3d\n    done: Offers.is_sent(candidate)\n    escalate: DeptHead\n\n    band = Bands.find(candidate) as\n        low: number\n        mid: number\n        high: number\n    pay  ? Drafter.propose(candidate, band) as band.low..band.high\n    call ! DeptHead decides pay | 0\n             if pay > band.mid\n         otherwise Recruiter decides pay | 0\n    > Offers.send(candidate, salary: call)\n        if call is not 0\n    > Offers.close(candidate)\n        if call is 0\n"
  },
  {
   "file": "erase.owe",
@@ -210,7 +210,7 @@ window.OWE_EXAMPLES = [
     "R1"
    ]
   },
-  "src": "# A request to erase personal data. Each record is decided by itself.\nparty Customer\nauthority Privacy, Counsel\nagent Finder\n    owner: Privacy\nsystem Stores\n\nowe erasure\n    to: Customer\n    input: request\n    owner: Privacy\n    due: 30d\n    done: Stores.is_settled(request)\n    escalate: Counsel\n\n    records = Stores.records(request) as list of text\n    each record in records\n        kind = Stores.kind(record) as \"marketing\" | \"billing\" | \"legal\"\n        hold ? Finder.hold(record) as \"none\" | \"possible\"\n        call ! Counsel allows \"erase\"\n                 if kind is \"marketing\"\n                 and hold is \"none\"\n                 max 1000 times/day\n             ! Privacy decides \"erase\" | \"keep\"\n        > Stores.erase(request, record)\n            if call is \"erase\"\n"
+  "src": "# A request to erase personal data. Each record is decided by itself.\nparty Customer\nauthority Privacy, Counsel\nagent Finder\n    owner: Privacy\nsystem Stores\n\nowe erasure\n    to: Customer\n    input: request\n    owner: Privacy\n    due: 30d\n    done: Stores.is_settled(request)\n    escalate: Counsel\n\n    records = Stores.records(request) as list of text\n    each record in records\n        kind = Stores.kind(record) as \"marketing\" | \"billing\" | \"legal\"\n        hold ? Finder.hold(record) as \"none\" | \"possible\"\n        call ! Counsel allows \"erase\"\n                 if kind is \"marketing\"\n                 and hold is \"none\"\n                 max 1000 times/day\n             otherwise Privacy decides \"erase\" | \"keep\"\n        > Stores.erase(request, record)\n            if call is \"erase\"\n"
  },
  {
   "file": "takedown.owe",
@@ -221,7 +221,7 @@ window.OWE_EXAMPLES = [
     "P1"
    ]
   },
-  "src": "# Moderation. Plain spam is removed without a person, up to a number per day.\nparty Community\nauthority Moderator, Lead\nagent Labeler\n    owner: Moderator\nsystem Posts\n\nowe post_review\n    to: Community\n    input: post\n    owner: Moderator\n    due: 6h\n    done: Posts.is_reviewed(post)\n    escalate: Lead\n\n    item  = Posts.find(post)\n    label ? Labeler.label(item) as \"spam\" | \"abuse\" | \"fine\" | \"unsure\"\n    call  ! Lead allows \"remove\"\n              if label is \"spam\"\n              and item.reports >= 3\n              max 500 times/day\n          ! Moderator decides \"remove\" | \"keep\"\n    > Posts.remove(post)\n        if call is \"remove\"\n    > Posts.keep(post)\n        if call is \"keep\"\n"
+  "src": "# Moderation. Plain spam is removed without a person, up to a number per day.\nparty Community\nauthority Moderator, Lead\nagent Labeler\n    owner: Moderator\nsystem Posts\n\nowe post_review\n    to: Community\n    input: post\n    owner: Moderator\n    due: 6h\n    done: Posts.is_reviewed(post)\n    escalate: Lead\n\n    item  = Posts.find(post)\n    label ? Labeler.label(item) as \"spam\" | \"abuse\" | \"fine\" | \"unsure\"\n    call  ! Lead allows \"remove\"\n              if label is \"spam\"\n              and item.reports >= 3\n              max 500 times/day\n          otherwise Moderator decides \"remove\" | \"keep\"\n    > Posts.remove(post)\n        if call is \"remove\"\n    > Posts.keep(post)\n        if call is \"keep\"\n"
  },
  {
   "file": "refill.owe",
@@ -232,6 +232,6 @@ window.OWE_EXAMPLES = [
     "R1"
    ]
   },
-  "src": "# A repeat prescription. The pharmacist decided in advance about unchanged refills, and sees every other one.\nparty Patient\nauthority Pharmacist, Chief\nagent Reader\n    owner: Pharmacist\nsystem Records, Orders\n\nowe refill\n    to: Patient\n    input: request\n    owner: Pharmacist\n    due: 1d\n    done: Orders.is_settled(request)\n    escalate: Chief\n\n    last = Records.last(request)\n    want ? Reader.read(request, last) as\n        same: \"yes\" | \"no\"\n        count: 0..last.count\n    call ! Pharmacist allows \"fill\"\n             if last.left >= 1\n             and want.same is \"yes\"\n             and want.count <= 30\n             max 100 times/day\n         ! Pharmacist decides \"fill\" | \"refuse\"\n    > Orders.fill(request, want.count)\n        if call is \"fill\"\n    > Orders.refuse(request)\n        if call is \"refuse\"\n"
+  "src": "# A repeat prescription. The pharmacist decided in advance about unchanged refills, and sees every other one.\nparty Patient\nauthority Pharmacist, Chief\nagent Reader\n    owner: Pharmacist\nsystem Records, Orders\n\nowe refill\n    to: Patient\n    input: request\n    owner: Pharmacist\n    due: 1d\n    done: Orders.is_settled(request)\n    escalate: Chief\n\n    last = Records.last(request)\n    want ? Reader.read(request, last) as\n        same: \"yes\" | \"no\"\n        count: 0..last.count\n    call ! Pharmacist allows \"fill\"\n             if last.left >= 1\n             and want.same is \"yes\"\n             and want.count <= 30\n             max 100 times/day\n         otherwise Pharmacist decides \"fill\" | \"refuse\"\n    > Orders.fill(request, want.count)\n        if call is \"fill\"\n    > Orders.refuse(request)\n        if call is \"refuse\"\n"
  }
 ];

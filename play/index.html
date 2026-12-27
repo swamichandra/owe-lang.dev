@@ -44,7 +44,7 @@ header p{max-width:760px;font-size:16.5px;margin-bottom:18px}
 <header>
 <div class="eyebrow">A policy language for AI agents</div>
 <h1>Owe <span>playground</span></h1>
-<p>A program is text, and the picture is drawn from it: who acts at each step, what is handed on, and where the limits are. You can change either one. In Debug you carry out a case yourself, answering for every agent, system and authority, and see why each decision went the way it did. Nothing is sent.</p>
+<p>Set how far an agent may go alone. No code.</p>
 </header>
 
 <style>
@@ -55,7 +55,7 @@ header p{max-width:760px;font-size:16.5px;margin-bottom:18px}
 .picks label{flex:1 1 220px;display:grid;gap:4px;font:600 13px/17px Inter,sans-serif}
 .picks select{font:600 16px/22px Inter,sans-serif;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
 .picks #new{border-color:var(--deep);color:var(--deep)}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 .small{padding:8px 13px;min-height:38px;font-size:14px}
 .code{font:400 13.5px/22px var(--mono);background:#FCFAF6;border:1px solid var(--line);border-radius:12px;margin:0;overflow:auto;max-height:min(560px,64vh);tab-size:4}
@@ -76,6 +76,7 @@ textarea.code{display:block;width:100%;height:440px;padding:12px 14px;color:var(
 @media (pointer:coarse){textarea.code{font-size:16px;line-height:24px}}
 .verdict{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:22px;overflow-wrap:anywhere}
 .verdict.ok{background:#DCEDE2;color:#123F29}
+.verdict .note1{margin:8px 0 0;padding-top:8px;border-top:1px solid #A9CDB6}
 .verdict.no{background:#FDE2D6;color:#6E2208}
 .verdict.wait{background:#ECE7DE;color:#45413A}
 /* the form for a new program is a paragraph with blanks */
@@ -87,9 +88,9 @@ textarea.code{display:block;width:100%;height:440px;padding:12px 14px;color:var(
 <div class="grid">
 <section class="card left" aria-labelledby="h-program">
 <h2 id="h-program">Program</h2>
-<div class="picks"><label for="picks"><span id="picks-label">Examples</span><select id="picks"></select></label><button id="new" type="button" aria-expanded="false">New program</button></div>
+<div class="picks"><label for="picks"><span id="picks-label">Examples</span><select id="picks"></select></label><button id="new" type="button" aria-expanded="false">New policy</button></div>
 <div id="fresh" hidden></div>
-<div class="bar"><span class="sub" id="filename">hello.owe</span><span class="tools"><button class="small" id="undo" type="button" disabled>Undo</button><button class="small" id="redo" type="button" disabled>Redo</button><button class="small" id="tidy" type="button" hidden>Tidy</button><button class="small" id="edit" type="button" aria-pressed="false">Edit text</button></span></div>
+<div class="toolbar"><span class="sub" id="filename">hello.owe</span><span class="tools"><button class="small" id="undo" type="button" disabled>Undo</button><button class="small" id="redo" type="button" disabled>Redo</button><button class="small" id="tidy" type="button" hidden>Tidy</button><button class="small" id="edit" type="button" aria-pressed="false">Edit text</button></span></div>
 <pre class="code" id="view" aria-label="The program" tabindex="0"></pre>
 <textarea class="code" id="src" hidden spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="The program, to edit"></textarea>
 <p class="legend"><b>Bold</b> words belong to the language. <i>Blue</i> names are who takes part. The other names are chosen by whoever writes the program, and each one first appears after input or to the left of a mark.</p>
@@ -98,6 +99,7 @@ textarea.code{display:block;width:100%;height:440px;padding:12px 14px;color:var(
 
 <style>
 .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.undo1{display:flex;gap:8px;margin-top:10px}.undo1 button{border-color:var(--line)}.undo1 button:disabled{opacity:.45}
 .seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
 .seg button{border:0;border-radius:0;min-height:42px;padding:10px 18px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -137,10 +139,10 @@ button.node{cursor:pointer}
 .node .arrow{color:var(--sub);font-weight:700}
 .tok{display:inline-block;border-radius:999px;padding:2px 10px;font:600 13px/20px Inter,sans-serif;background:#ECE7DE;color:#45413A;overflow-wrap:anywhere}
 .tok.claim{background:#FDE2D6;color:#8A2807;box-shadow:inset 0 0 0 1.5px var(--orange)}.tok.decided{background:#161514;color:#fff}.tok.lit{background:none;box-shadow:inset 0 0 0 1.5px #CFC6B6;color:var(--ink)}
-.bar{display:flex!important;height:34px;border-radius:10px;overflow:hidden;margin-top:9px;font:700 13px/34px Inter,sans-serif;text-align:center;white-space:nowrap}
-.bar .auto{flex:0 0 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;background:#FDE2D6;color:#8A2807;padding:0 6px}
-.bar.one .auto{flex:1}
-.bar .ask{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;background:#161514;color:#fff;padding:0 6px}
+.rng{display:flex!important;height:34px;border-radius:10px;overflow:hidden;margin-top:9px;font:700 13px/34px Inter,sans-serif;text-align:center;white-space:nowrap}
+.rng .auto{flex:0 0 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;background:#FDE2D6;color:#8A2807;padding:0 6px}
+.rng.one .auto{flex:1}
+.rng .ask{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;background:#161514;color:#fff;padding:0 6px}
 .ticks{position:relative;display:flex!important;justify-content:space-between;height:20px;font:600 12.5px/20px Inter,sans-serif;color:var(--sub)}
 .ticks:not(.one) span:nth-child(2){position:absolute;left:40%;transform:translateX(-50%)}
 .node .v{margin-left:auto;max-width:100%;font:600 13px/17px var(--mono);border-radius:6px;padding:4px 7px;background:#ECE7DE;overflow-wrap:anywhere;max-height:57px;overflow:hidden}
@@ -214,6 +216,116 @@ details[open]{padding-bottom:12px}
 #who li.people::before{background:var(--ink)}
 footer{margin-top:28px;color:var(--sub);font-size:14px;max-width:760px}
 footer a{color:var(--ink)}
+.board{margin-top:12px;font-size:15px;line-height:24px}
+.brief{padding:0 2px 10px;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;color:var(--sub);font-size:16px}.time p{margin:0;line-height:38px}.time.hot{border:2px solid #A8300A}.brief h3{color:var(--ink);font:800 28px/34px Outfit,Inter,sans-serif;margin:0}
+.pick{font:600 15px/20px Inter,sans-serif;color:var(--ink);background:#F3ECDF;border:0;border-bottom:2px solid var(--orange);border-radius:8px 8px 0 0;padding:4px 6px;min-height:32px;max-width:100%;cursor:pointer}
+.stage,.every{border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 26px;background:#fff;position:relative}
+.stage::after{content:"";position:absolute;left:50%;bottom:-27px;height:26px;border-left:3px solid var(--line)}
+.stage:has(+.outcome)::after,.every>.stage:last-child::after{display:none}
+.every{background:#FAF4EA}.every>.stage:last-child{margin-bottom:0}
+.board h4{font:700 12px/16px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin:0 0 8px}
+.tip{margin:0 0 10px;color:var(--sub);font-size:14px}.tip .rob{display:inline-grid;vertical-align:middle;color:#A8300A;box-shadow:0 0 0 1.5px var(--orange);border-radius:999px;padding:1px 7px;margin:0 2px}.tip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tip i{display:grid}
+.fork{border:2px solid var(--ink)}.fork .what{font:800 24px/30px Outfit,Inter,sans-serif;margin:0 0 6px}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.items button{border-color:var(--line);background:#fff}.items button[aria-pressed=true]{background:var(--ink);color:#fff}
+.face{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ECE7DE;color:#45413A;flex:none}
+.face i{display:grid}.face svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.face.claim{background:#FDE2D6;color:#A8300A}.face.decision{background:#161514;color:#fff}.face.effect{background:#DCEDE2;color:#1C6540}
+.in{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;align-items:center;padding:9px 0;border-top:1px solid #F0E9DD}
+.board h4+.in{border-top:0}
+.in .face{grid-row:1/3}.in .q1{grid-column:2;font-weight:700;line-height:20px}.in small{grid-column:2;color:var(--sub);font-size:13px;line-height:18px}
+.in .opts,.in>input,.in>b{grid-column:3;grid-row:1/3}.in>b{font:700 18px/24px Outfit,Inter,sans-serif}
+.in>input{width:min(46vw,220px);font:500 15px/20px Inter,sans-serif;padding:8px 10px;min-height:42px;border:1.5px solid #CFC6B6;border-radius:10px;background:#fff;color:var(--ink)}
+.in .track{grid-column:2/-1}.in.wide{padding-bottom:0}.in.later{opacity:.5}
+.opts{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.opts button{border-color:#CFC6B6;min-height:42px;padding:9px 14px}.opts button[aria-pressed=true]{background:#45413A;border-color:#45413A;color:#fff}
+.in.claim .opts button[aria-pressed=true]{background:#FDE2D6;border-color:var(--orange);color:#8A2807}
+.refused{grid-column:1/-1;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#FDE2D6;color:#6E2208;font-weight:600}
+.track{position:relative;height:88px;margin:0 6px;touch-action:pan-y}
+.in .track,.today .track{height:44px}
+.rail{position:absolute;left:0;right:0;top:34px;height:26px;border-radius:9px;background:#F3ECDF;overflow:hidden}
+.in .rail,.today .rail{top:16px;height:8px}
+.zone{position:absolute;top:0;bottom:0;overflow:hidden;font:700 12px/26px Inter,sans-serif;text-align:center;white-space:nowrap;color:#fff}
+.zone.alone{background:var(--orange);color:#161514}.zone.alone.shut{background:repeating-linear-gradient(135deg,#F7C9B6 0 6px,#fff 6px 12px)}
+.zone.person{background:#161514}.zone.never{background:repeating-linear-gradient(135deg,#CFC6B6 0 5px,#F3ECDF 5px 10px)}
+.zone.known{background:#A39E94}.zone.hot{background:#C8390B}.zone.said{background:var(--orange)}
+.handle{position:absolute;width:44px;height:44px;margin-left:-22px;cursor:grab;touch-action:none;z-index:2;outline-offset:2px}
+.handle{outline:none}.handle:focus-visible .cap,.in .handle:focus-visible::after,.today .handle:focus-visible::after{outline:3px solid #1D4E89;outline-offset:2px}
+.handle.still{cursor:default}.dragging,.dragging *{cursor:grabbing!important;user-select:none}
+.handle .cap{position:absolute;left:50%;transform:translateX(-50%);display:inline-flex;gap:4px;align-items:center;white-space:nowrap;border-radius:999px;padding:3px 10px;font:700 14px/20px Inter,sans-serif}
+.handle.end .cap{left:auto;right:8px;transform:none}.handle.begin .cap{left:8px;transform:none}
+.handle .cap i{display:grid}.handle .cap svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.handle.ball{top:0}.fork .handle.ball .cap{top:0;background:#fff;color:#A8300A;box-shadow:0 0 0 2px var(--orange),0 3px 8px rgba(60,40,20,.18);z-index:3}
+.fork .handle.ball::after{content:"";position:absolute;left:16px;top:27px;border:6px solid transparent;border-top:8px solid var(--orange)}
+.handle.flag{top:44px}.handle.flag .cap{top:20px;background:var(--ink);color:#fff}
+.handle.flag::after{content:"";position:absolute;left:19px;top:-12px;height:33px;border-left:6px solid #fff;outline:1.5px solid var(--ink)}
+.handle.flag.still .cap{background:#ECE7DE;color:var(--ink)}
+.in .handle,.today .handle{top:-2px}
+.in .handle::after,.today .handle::after{content:"";position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #45413A,0 2px 6px rgba(60,40,20,.2)}
+.in .handle.ball::after{box-shadow:0 0 0 2px var(--orange)}
+.in .handle .cap{display:none}.today .handle .cap{display:none}
+.ends{display:flex;justify-content:space-between;color:var(--sub);font:600 12.5px/18px Inter,sans-serif;margin:0 6px 10px;position:relative}
+.ends span:nth-child(2){position:absolute;right:15.6%}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(236px,100%),1fr));gap:12px;margin-top:8px;align-items:start}
+.way{border:2px solid var(--line);border-radius:16px;padding:12px;background:#fff;transition:opacity .15s}
+.way p{margin:6px 0 0}.way.passed{opacity:.68}.way.passed:hover,.way.passed:focus-within{opacity:1}
+.way.auto.taken{border-color:var(--orange);background:#FFF6F1}.way.human.taken{border-color:var(--ink);background:#FCFAF6}
+.top1{display:flex;gap:10px;align-items:center}.top1>b{flex:1;font:700 16px/22px Outfit,Inter,sans-serif;min-width:0}
+.now{font:700 11.5px/16px Inter,sans-serif;border-radius:999px;padding:4px 9px;background:var(--ink);color:#fff;white-space:nowrap}.auto .now{background:var(--orange);color:#161514}
+.way .cond{color:var(--sub);font-size:13.5px;margin-top:6px}.way .by{color:var(--sub);font-size:13.5px}.way .by .pick{font-size:13.5px}
+.lights{list-style:none;margin:2px 0 0;padding:0}.lights li{display:flex;gap:8px;align-items:center;min-height:38px}
+.light{flex:none;width:24px;height:24px;border-radius:50%;background:#ECE7DE;font:700 14px/24px Inter,sans-serif;text-align:center}.lights .ok .light{background:#1C6540;color:#fff}.lights .no .light{background:#C8390B;color:#fff}
+.stepper{display:inline-flex;align-items:center;border:1.5px solid #CFC6B6;border-radius:999px;background:#fff;vertical-align:middle}
+.stepper button{border:0;background:none;min-height:36px;width:36px;padding:0;font-size:19px;color:var(--deep)}
+.stepper input{border:0;background:none;text-align:center;font:700 16px/22px Inter,sans-serif;color:var(--ink);padding:0;min-width:0}
+.today small{color:var(--sub);font-size:13px}.today .full{color:#A8300A;font-weight:700}.today{margin-top:6px}
+.fine,.more{padding:0;border:0;background:none;margin:8px 0 0}.fine summary,.more summary{color:var(--sub);font-size:14px;padding:8px 0;min-height:40px}
+.link{border:0;background:none;padding:6px 0;min-height:36px;font-size:14px;text-decoration:underline;color:var(--deep)}
+.give{border-style:dashed;display:grid;gap:10px;align-content:center;justify-items:start}
+.choose{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.choose small{flex-basis:100%;color:var(--sub);font-size:13.5px;line-height:19px}
+.choose button[aria-pressed=true]{background:var(--ink);color:#fff}.choose input{flex:1 1 150px;min-width:0;font:400 16px/22px Inter,sans-serif;padding:8px 10px;border:1.5px solid #CFC6B6;border-radius:10px;min-height:44px}
+.do{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0}
+.do.not,.do.later{opacity:.45}.do small{color:var(--sub)}.do .with{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.do .with span{background:#DCEDE2;color:#123F29;border-radius:999px;padding:3px 11px;font-size:14px;overflow-wrap:anywhere}
+.outcome{position:sticky;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border-radius:16px;padding:12px 14px;box-shadow:0 6px 22px rgba(40,25,10,.22);background:#161514;color:#fff;font-size:15.5px}
+.outcome b{font:700 18px/24px Outfit,Inter,sans-serif}.outcome.go{background:#1C6540}.outcome.stop,.outcome.late{background:#A8300A}
+.outcome .txt{flex:1 1 110px}.outcome button{border-color:#fff;background:transparent;color:#fff}
+body.simple .grid{grid-template-columns:minmax(0,1fr);max-width:820px;margin:0 auto}body.simple .left{position:static}
+body.simple :is(.toolbar,#view,#src,.legend,#h-program,#who-card,#filename){display:none}
+body.simple.text :is(.toolbar){display:flex}body.simple.text :is(.legend){display:block}body.simple.text #view:not([hidden]),body.simple.text #src:not([hidden]){display:block}
+body.simple .verdict.ok#verdict,body.simple #h-pic,body.simple #hint{display:none}body.simple .picks{margin:0;align-items:center}body.simple #picks-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body.simple .top{float:right}body.simple header p{margin-bottom:12px}body.simple .left{padding:10px 12px}body.simple .top{justify-content:flex-end}body.simple header,body.simple footer{max-width:820px;margin-left:auto;margin-right:auto}body:not(.simple) #peek{display:none}
+@media (max-width:620px){.ends span:nth-child(3){display:none}body.simple .top{float:none;margin-bottom:10px;justify-content:flex-start}body.simple .picks{flex-wrap:nowrap}body.simple .picks label{flex:1 1 0;min-width:0}.in.words{grid-template-columns:36px minmax(0,1fr)}.in.words>input{grid-column:2;grid-row:auto;width:100%;margin-top:6px}.do{grid-template-columns:36px minmax(0,1fr)}.do .with,.do small{grid-column:2;justify-content:flex-start}.stage,.every{padding:12px 11px}.seg button{padding:10px 13px}.zone span{font-size:11px}}
+/* the board, set close: one row for each thing, and nothing said twice */
+.board{display:flex;flex-direction:column;margin-top:6px}.side{display:contents}.board .time{order:2}.board .outcome{order:3}
+.stage,.every{border-radius:14px;padding:9px 12px;margin-bottom:12px}
+.stage::after{bottom:-13px;height:12px}.stage:has(+.time)::after,.side>.stage:last-child::after{display:none}.side:first-of-type>.case::after{display:block}
+.brief{padding-bottom:6px;font-size:15px}.brief h3{font-size:22px;line-height:28px}
+.board h4{margin-bottom:2px}
+.face{width:28px;height:28px}.face svg{width:17px;height:17px}
+.in{grid-template-columns:28px minmax(0,1fr) auto;padding:5px 0;min-height:46px}
+.in.wide{grid-template-columns:28px minmax(76px,.65fr) minmax(0,1.35fr) minmax(30px,auto);padding:5px 0}
+.in.wide .track{grid-column:3;grid-row:1/3}.in.wide>b{grid-column:4;text-align:right}
+.in .q1{line-height:18px}.in small{font-size:12.5px;line-height:16px}
+.opts button{min-height:38px;padding:7px 12px}.in>input{min-height:38px;padding:6px 10px;width:min(44vw,220px)}
+.in .track,.today .track{height:36px}.in .rail,.today .rail{top:14px}.in .handle,.today .handle{top:-4px}
+.ask1{display:flex;gap:2px 10px;align-items:baseline;flex-wrap:wrap}.ask1 .sub{flex:1}.fork .ask1 .what{font:800 20px/26px Outfit,Inter,sans-serif;margin:0}
+.fork .track{height:86px}.ends{margin:-20px 6px 6px;pointer-events:none}
+.tip{margin:0 0 6px;font-size:13.5px;line-height:19px}
+.ways{gap:8px;margin-top:4px}.way{border-radius:12px;padding:7px 10px}
+.top1{gap:8px;min-height:34px}.top1>b{font-size:15.5px;line-height:20px}.top1 .pick{min-height:32px}
+.now{padding:3px 8px}
+.lights{display:flex;flex-wrap:wrap;gap:0 14px;margin:0}.lights li{min-height:36px;gap:6px}.lights .cond{font-size:13.5px;margin:0;flex-basis:auto}
+.light{width:20px;height:20px;font-size:12px;line-height:20px}
+.fine,.more{margin:0}.fine summary,.more summary{min-height:36px;padding:7px 0;font-size:13.5px}
+.choose{margin-top:4px;gap:6px}.choose button{min-height:40px;padding:8px 14px}.choose input{min-height:40px;padding:6px 10px}
+.do{grid-template-columns:28px minmax(0,1fr) auto;padding:3px 0}.rest{margin:2px 0;color:var(--sub);font-size:13.5px;line-height:19px}
+.time{margin:0 0 12px;padding:0 12px;border-radius:14px}.time summary{min-height:42px;padding:9px 0}.time p{margin:0 0 8px}.time.hot{border:2px solid #A8300A}
+.items{margin-bottom:8px}.outcome{padding:9px 12px;border-radius:14px}.outcome b{font-size:17px}
+body.simple main{padding-top:14px}body.simple .eyebrow{display:none}body.simple header{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline}body.simple header h1{font-size:28px;margin:0 0 4px}body.simple header h1 span{text-decoration-thickness:3px;text-underline-offset:5px}body.simple header p{font-size:15px;line-height:21px;margin:0 0 10px}
+body.simple .grid{gap:10px}body.simple .left{padding:0;background:none;border:0;box-shadow:none}body.simple #fresh:not([hidden]){margin-top:10px}body.simple.text .left{padding:12px;background:#fff;border:1px solid var(--line)}body.simple .toolbar{margin-top:10px}
+body.simple .right>.card{padding:12px 14px;position:relative}.seg button{min-height:40px}
+@media (min-width:621px){body.simple .top{float:none;position:absolute;top:12px;right:14px;z-index:1}body.simple .brief{padding-right:270px;min-height:40px;align-items:center}}
+@media (min-width:980px){body.simple .grid,body.simple header,body.simple footer{max-width:1080px}
+.board.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 14px;align-items:start}.split>.side{display:block}.split>:not(.side){grid-column:1/-1}.split .side:first-of-type>.case::after{display:none}}
+@media (max-width:620px){.now,.wide1{display:none}.fork .ask1 .what{font-size:18px}.ask1{column-gap:8px;font-size:14px}.tip{font-size:13px}.stage,.every{margin-bottom:10px}.stage::after{bottom:-11px;height:10px}.do{grid-template-columns:28px minmax(0,auto) minmax(0,1fr)}.do .with{grid-column:3;justify-content:flex-end}.in.words{grid-template-columns:28px minmax(0,1fr) auto}.in.words>input{grid-column:3;grid-row:1/3;width:44vw;margin-top:0}.stage,.every{padding:8px 10px}body.simple .right>.card{padding:10px}body.simple .top{margin-bottom:6px}.stage .ways{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){
 main{padding:20px 12px 48px}.card{padding:14px 12px}
 .r,.gap{grid-template-columns:58px minmax(0,1fr);gap:0 8px}
@@ -225,15 +337,16 @@ pre.code{max-height:480px}
 <div class="right">
 <section class="card" aria-labelledby="h-pic">
 <div class="top">
-<h2 id="h-pic">Diagram</h2>
-<div class="seg" role="group" aria-label="What to do with the diagram"><button type="button" id="m-build">Build</button><button type="button" id="m-debug">Debug</button></div>
+<h2 id="h-pic">Policy</h2>
+<div class="seg" role="group" aria-label="How to look at the policy"><button type="button" id="m-policy">Board</button><button type="button" id="m-build">Steps</button><button type="button" id="m-debug">Debug</button></div>
 </div>
 <div class="sub" id="hint" style="margin-top:6px"></div>
 <div class="cases" id="cases" role="group" aria-label="Commitments"></div>
 <div id="pic"></div>
+<div class="undo1" id="peek"><button class="small" id="undo1" type="button" disabled>Undo</button><button class="small" id="text1" type="button" aria-pressed="false">Show the program text</button></div>
 </section>
 
-<section class="card" aria-labelledby="h-who">
+<section class="card" id="who-card" aria-labelledby="h-who">
 <h2 id="h-who">Who can cause what</h2>
 <p class="sub">Read from the program alone, so it covers every case that could occur. It holds as long as the agents have no credentials of their own for these systems.</p>
 <div id="who"></div>
@@ -257,7 +370,7 @@ const btn = (text, cls, f) => { const b = el('button', cls, text); b.type = 'but
 const examples = window.OWE_EXAMPLES || [];
 const state = {
   src: examples[0] ? examples[0].src : '', file: examples[0] ? examples[0].file : 'program.owe', editing: false,
-  mode: 'build', view: '',      // the commitment that is shown
+  mode: 'policy', view: '', text: false,      // the commitment that is shown
   sel: null,                    // the line of the step that is open, or 'case'
   draft: null,                  // what is being changed in a form: { change, title }
   party: '', undo: [], redo: [],
@@ -284,7 +397,7 @@ function paint(line) {
     push('mk ' + { '=': 'm-read', '?': 'm-claim', '!': 'm-decision', '>': 'm-effect' }[step[2]], step[2]);
     words(step[3], push);
   } else {
-    const k = code.match(/^(\s*)(to|input|owner|due|done|escalate|may)(?=:)/) || code.match(/^(\s*)(party|authority|agent|system|owe|each|max|if|and)\b/);
+    const k = code.match(/^(\s*)(to|input|owner|due|done|escalate|may)(?=:)/) || code.match(/^(\s*)(party|authority|agent|system|owe|each|max|if|and|otherwise)\b/);
     if (k) { push('', k[1]); push('k', k[2]); }
     words(k ? code.slice(k[0].length) : code, push);
   }
@@ -296,7 +409,7 @@ function words(t, push) { // the words of the language, who takes part, text in 
   t.replace(/"[^"]*"|[A-Za-z_][A-Za-z0-9_]*/g, (w, i) => {
     push('', t.slice(was, i)); was = i + w.length;
     const tool = t[i - 1] === '.' && t[i - 2] !== '.', label = t[was] === ':';
-    push(w[0] === '"' ? 's' : tool || label ? '' : /^[A-Z]/.test(w) ? 'w' : /^(allows|decides|as|is|not|in|sum|of|list|text|number|times|day|true|false)$/.test(w) ? 'k' : '', w);
+    push(w[0] === '"' ? 's' : tool || label ? '' : /^[A-Z]/.test(w) ? 'w' : /^(allows|decides|as|is|not|in|sum|of|list|text|number|times|total|day|true|false)$/.test(w) ? 'k' : '', w);
   });
   push('', t.slice(was));
 }
@@ -331,7 +444,7 @@ function show() {
   $('edit').textContent = state.editing ? 'Done' : 'Edit text';
   $('edit').setAttribute('aria-pressed', state.editing);
   $('tidy').hidden = !result || !result.picture || result.tidy !== false;
-  $('undo').disabled = !state.undo.length; $('redo').disabled = !state.redo.length;
+  $('undo').disabled = $('undo1').disabled = !state.undo.length; $('redo').disabled = !state.redo.length;
   const same = examples.find(e => e.file === state.file && e.src === state.src);
   $('picks').value = same ? same.file : '';
 }
@@ -346,6 +459,7 @@ function check() {
   if (result.ok) {
     v.className = 'verdict ok';
     v.append(el('b', '', 'Accepted.'), ' The checker found nothing wrong with ' + picture.cases.map(c => c.name).join(', ') + '.');
+    result.notes.forEach(n => v.append(el('p', 'note1', el('b', '', 'Note, line ' + n.line + '. '), n.text)));
     if (!result.tidy) v.append(' Its spacing isn\'t the standard one. Tidy sets it.');
   } else {
     v.className = 'verdict no';
@@ -404,9 +518,11 @@ function step(from, to) {
 function draw() {
   const box = $('pic');
   box.textContent = '';
+  document.body.classList.toggle('simple', state.mode === 'policy'); document.body.classList.toggle('text', state.text);
+  $('m-policy').setAttribute('aria-pressed', state.mode === 'policy');
   $('m-build').setAttribute('aria-pressed', state.mode === 'build');
   $('m-debug').setAttribute('aria-pressed', state.mode === 'debug');
-  $('hint').textContent = state.mode === 'build' ? 'Tap a step to change it, or + to add one. Every change is written into the program.' : 'You answer each question. Tap a step to see why it went that way, or to change an answer.';
+  $('hint').textContent = state.mode === 'policy' ? 'Change anything in the case and watch who decides. Drag a black limit to change the policy itself.' : state.mode === 'build' ? 'Tap a step to change it, or + to add one. Every change is written into the program.' : 'You answer each question. Tap a step to see why it went that way, or to change an answer.';
   const cs = $('cases');
   cs.textContent = '';
   cs.hidden = !picture || picture.cases.length < 2;
@@ -418,6 +534,7 @@ function draw() {
   });
   if (result && !result.picture) box.append(el('p', 'verdict wait', 'This is the last version of the program that could be read. The text has a mistake on line ' + result.line + '.'));
   lists(c);
+  if (state.mode === 'policy') { box.append(board(c)); show(); return; }
   box.append(deal(c));
   if (state.mode === 'debug') box.append(setup(c));
   if (state.mode === 'debug' && !(result && result.ok)) { box.append(el('p', 'verdict no', 'A case can run once the checker accepts the program.')); show(); return; }
@@ -546,7 +663,7 @@ const tested = (t, T) => [token(t.left, T), ' ' + (SAID[t.op] || t.op) + ' ', to
 const span = v => { const m = /^(\S+)\.\.(\S+)$/.exec(v); return m && [m[1], m[2]]; };
 // A range as a bar: one stretch, or the stretch that is automatic and the stretch that someone decides.
 function bar(from, mid, to, left, right) {
-  const b = el('span', 'bar' + (right ? '' : ' one'), el('span', 'auto', left));
+  const b = el('span', 'rng' + (right ? '' : ' one'), el('span', 'auto', left));
   if (right) b.append(el('span', 'ask', right));
   return [b, el('span', 'ticks' + (right ? '' : ' one'), el('span', '', plain(from)), right ? el('span', '', plain(mid)) : null, el('span', '', plain(to)))];
 }
@@ -579,6 +696,7 @@ function card(c, s, seen, pre) {
         when(a.tests, 'only when');
         if (a.total) add('note', 'until it adds up to ' + a.total + ' in a day');
         if (a.times) add('note', 'at most ' + a.times + ' times a day');
+        if (!a.total && !a.times) add('note', 'any number of times a day');
         add('note', 'allowed in advance by ' + plain(a.who));
       } else {
         add('opt', el('span', 'k ask', plain(a.who) + ' chooses'), a.value.split(' | ').map(x => token(x, T)).flatMap((x, i) => i ? [' or ', x] : [x]));
@@ -842,7 +960,7 @@ function freshForm() {
   if (v.gives === 'amount') f.append(el('p', '', 'The owner allows up to ', gap('upto', 'Amount', 5), ' in advance, max ', gap('total', 'Total per day', 6), ' a day, and decides every other amount.'));
   if (v.gives === 'yes') f.append(el('p', '', 'The owner allows a yes in advance, max ', gap('times', 'Times per day', 4), ' times a day, and decides every other case.'));
   if (v.gives === 'text') f.append(el('p', '', 'The owner uses the text as it is or writes another one.'));
-  f.append(said, el('div', 'actions', btn('Write the program', 'go', () => {
+  f.append(said, el('div', 'actions', btn('Create it', 'go', () => {
     const r = JSON.parse(owe.fresh(JSON.stringify({ ...v, times: v.gives === 'yes' ? v.times : '' })));
     if (r.error) { said.textContent = r.error + '.'; said.hidden = false; return; }
     toggleNew(false);
@@ -851,6 +969,371 @@ function freshForm() {
   box.append(f);
 }
 function toggleNew(on) { $('fresh').hidden = !on; $('new').setAttribute('aria-expanded', on); if (on) freshForm(); }
+
+// ---- the policy board ----
+// The first view, for someone who doesn't read programs. It answers three questions: what the agent may do alone, when a
+// person is asked, and what happens to a case. The limits are set by dragging, and a case is tried on the same track.
+// Nothing here works out a rule by itself: every outcome is what the debugger, which is the runtime, says about the case.
+const sim = { file: '', vals: {}, picks: {}, before: {}, late: '', turn: {}, max: {}, fine: {}, more: false, time: false, known: false, out: null, asks: {}, oops: '' };
+function simReset() { Object.assign(sim, { vals: {}, picks: {}, before: {}, late: '', turn: {}, max: {}, oops: '' }); }
+function anew() { sim.picks = {}; sim.late = ''; } // another case, so whoever answered the last one hasn't answered this one
+const bare = id => id.replace(/^(?:\w+\[\d+\]\.)+/, '');         // clause[0].change is change
+const pathOf = a => bare(a.step) + (a.part ? '.' + a.part : ''); // the name a program uses for what is asked
+const isNum = x => /^-?\d+(\.\d+)?$/.test(String(x).trim());
+const nice = v => { if (!(v > 0)) return 1; const p = 10 ** Math.floor(Math.log10(v)), m = v / p; return (m > 5 ? 10 : m > 2 ? 5 : m > 1 ? 2 : 1) * p; };
+const tidyNum = (v, step) => { const d = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)); return String(+(Math.round(v / step) * step).toFixed(d)); };
+const allows = c => allSteps(c).flatMap(s => s.answers.filter(a => a.allow).map(a => ({ s, a })));
+
+// Which values a program treats as numbers. A system can give anything, so the program's own use of a value has to tell.
+function numbers(c) {
+  const N = new Set(), names = t => (t.replace(/"[^"]*"/g, '').match(/[a-z_]\w*(?:\.\w+)*/g) || []);
+  allSteps(c).forEach(s => {
+    if (s.kind === 'calc') names(s.value).forEach(n => N.add(n));
+    (s.type.match(/\S+\.\.\S+/g) || []).forEach(t => names(t).forEach(n => N.add(n)));
+    s.answers.forEach(a => { if (a.in) names(a.in + ' ' + a.value).forEach(n => N.add(n)); });
+    [...s.tests, ...s.answers.flatMap(a => a.tests)].forEach(t => { if (/[<>]/.test(t.op) || isNum(t.right)) names(t.left + ' ' + t.right).forEach(n => N.add(n)); });
+  });
+  return N;
+}
+// A value to begin with. It is chosen so that the first case is one the agent may handle alone.
+function sample(c, a) {
+  const v = sampled(c, a), r = /^a number from (\S+) to (\S+)$/.exec(a.hint || '');
+  return r && isNum(v) ? String(Math.max(+r[1], Math.min(+r[2], +v))) : v;
+}
+function sampled(c, a) {
+  const me = pathOf(a), last = me.split('.').pop(), rng = /^a number from (\S+) to (\S+)$/.exec(a.hint || '');
+  const tests = allows(c).flatMap(x => x.a.tests), mine = tests.filter(t => t.left === me);
+  if (a.kind === 'done') return 'true';
+  if (a.options && a.options.length) { const t = mine.find(t => t.op === 'is'); const w = t && plain(t.right); return a.options.includes(w) ? w : a.options[0]; }
+  if (/^numbers/.test(a.hint)) return '200, 100';
+  if (/list|pieces/.test(a.hint || '')) { const e = allSteps(c).find(s => s.kind === 'each' && s.value === me), n = plain(e ? e.name : last); return 'First ' + n + ', Second ' + n; }
+  if (rng || a.hint === 'a number' || numbers(c).has(me)) {
+    for (const t of mine) {
+      if (/^sum of/.test(t.right)) return '300';
+      if (!isNum(t.right)) continue;
+      const v = +t.right;
+      if (t.op === 'is') return t.right;
+      if (t.op === '<=' || t.op === '<') return tidyNum(v * 0.6, nice(v / 100));
+      return tidyNum(v < 1 ? v * 2 : v + 2, nice(v / 100));
+    }
+    const lim = allows(c).find(x => x.a.value === me && span(x.a.in));
+    if (rng) { const lo = +rng[1], hi = +rng[2], top = lim ? Math.min(hi, +resolve(span(lim.a.in)[1]) || hi) : hi; return tidyNum(lo + (top - lo) * 0.6, nice((top - lo) / 100)); }
+    const topOf = allSteps(c).find(s => span(s.type) && span(s.type)[1] === me), L = topOf && allows(c).find(x => x.a.value === topOf.name && span(x.a.in) && isNum(span(x.a.in)[1]));
+    if (L) return String(4 * span(L.a.in)[1]);
+    for (const s of allSteps(c)) { // the top of what an agent may say in one field, when that field is tested
+      const l = s.type.includes('\n') && s.type.split('\n').find(l => l.trim().endsWith('..' + me)), t = l && tests.find(t => t.left === s.name + '.' + l.split(':')[0].trim() && isNum(t.right));
+      if (t) return String(1.6 * t.right);
+    }
+    if (allSteps(c).some(s => span(s.type) && span(s.type)[0] === me)) return '60';
+    if (allSteps(c).some(s => s.kind === 'calc' && new RegExp('- ' + me.replace('.', '\\.') + '\\b').test(s.value))) return '60';
+    return allSteps(c).some(s => [...s.answers.flatMap(x => x.tests)].some(t => t.right === me)) ? '80' : '100';
+  }
+  if (/authority/.test(a.hint || '')) return 'Dana';
+  if (/person|employee/.test(last)) return 'Kim';
+  if (a.kind === 'claim' && !a.part) return 'What ' + plain(a.who) + ' wrote';
+  return plain(last, true) + ' 1';
+}
+// Carry the case out as far as it goes. Every question is answered with what is set on the board, and it stops at a person.
+function simulate(c) {
+  const A = {}, given = c.params.map((p, i) => ((examples.find(e => e.file === state.file) || { values: {} }).values[c.name] || [])[i] || plain(p.name, true) + ' 1');
+  sim.asks = {}; sim.told = false;
+  for (let i = 0; i < 300; i++) {
+    sim.out = JSON.parse(owe.debug(state.src, JSON.stringify({ name: c.name, values: given, answers: A, late: sim.late, before: sim.before })));
+    const a = sim.out.ask;
+    if (!a) break;
+    sim.asks[a.id] = a;
+    if (a.try > 0) break; // it was refused
+    if (a.kind === 'decision') {
+      const p = sim.picks[a.id];
+      if (!p || p.i == null && !a.free || p.i >= a.options.length) break;
+      A[a.id] = [p.i == null ? p.text : a.options[p.i]];
+    } else {
+      if (sim.vals[a.id] == null) sim.vals[a.id] = sample(c, a);
+      A[a.id] = [sim.vals[a.id]];
+    }
+  }
+}
+// What a name of the program is worth in this case, or nothing yet.
+function resolve(name) {
+  if (isNum(name)) return name;
+  const [head, ...rest] = String(name).split('.');
+  let v;
+  if (sim.out) sim.out.trace.forEach(e => { if (e.name === head && /fact|claim|auto|answer/.test(e.kind)) v = e.value; });
+  if (v == null) return undefined;
+  if (!rest.length) return v;
+  try { v = JSON.parse(v); rest.forEach(k => { v = v[k]; }); return v == null ? undefined : String(v); } catch (e) { return undefined; }
+}
+
+// ---- changing the program from the board ----
+let dragging = false;
+function patch(c, s, f) { // a change of one step. During a drag only the first change is kept for undo
+  const st = copy({ ...s, body: [], wires: [] });
+  f(st);
+  write({ do: 'set', line: s.line, step: st });
+}
+function write(ch) {
+  const r = JSON.parse(owe.edit(state.src, JSON.stringify(ch)));
+  sim.oops = '';
+  if (!r.error && r.src === state.src) return;
+  const v = r.error ? { ok: false, message: r.error } : JSON.parse(owe.check(r.src));
+  if (!v.ok) { sim.oops = v.message; draw(); return; }
+  if (dragging && dragging.saved) { state.src = r.src; $('src').value = r.src; } else put(r.src);
+  if (dragging) dragging.saved = true;
+  anew();
+  check();
+}
+
+// ---- its pieces ----
+// A track with things on it that can be dragged, or moved with the arrow keys.
+function track(id, lo, hi, step, zones, handles, onTap) {
+  const pos = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100)) + '%';
+  const t = el('div', 'track'), rail = el('div', 'rail');
+  zones.forEach(z => { if (z.to <= z.from) return; const d = el('div', 'zone ' + z.cls, el('span', '', z.label || '')); d.style.left = pos(z.from); d.style.width = 'calc(' + pos(z.to) + ' - ' + pos(z.from) + ')'; rail.append(d); });
+  t.append(rail);
+  const move = (h, v) => { const n = tidyNum(Math.max(h.min, Math.min(h.max, v)), step); if (+n !== +h.value) h.set(n); };
+  handles.forEach(h => {
+    const b = el('div', 'handle ' + h.cls, el('span', 'cap', h.icon ? icon(h.icon) : null, el('b', '', h.text || h.value)));
+    b.style.left = pos(+h.value);
+    if (+h.value > lo + (hi - lo) * 0.82) b.classList.add('end'); else if (+h.value < lo + (hi - lo) * 0.14) b.classList.add('begin');
+    if (h.set) {
+      b.tabIndex = 0; b.dataset.k = id + h.cls; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', h.label);
+      b.setAttribute('aria-valuemin', h.min); b.setAttribute('aria-valuemax', h.max); b.setAttribute('aria-valuenow', h.value);
+      b.addEventListener('keydown', e => {
+        const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[e.key];
+        if (!d) return;
+        e.preventDefault(); move(h, +h.value + d * step);
+        const again = document.querySelector('[data-k="' + id + h.cls + '"]'); if (again) again.focus();
+      });
+      b.addEventListener('pointerdown', e => grab(e, h));
+    } else b.classList.add('still');
+    t.append(b);
+  });
+  const grab = (e, h) => { // the pointer is held by the board, which stays while the track is drawn anew under it
+    if (e.button) return;
+    e.preventDefault(); e.stopPropagation();
+    const box = $('pic'), r = rail.getBoundingClientRect(), off = e.clientX - (r.left + r.width * (Math.min(hi, +h.value) - lo) / (hi - lo || 1));
+    dragging = { saved: false }; sim.known = true;
+    box.classList.add('dragging');
+    const go = x => { const v = +tidyNum(Math.max(h.min, Math.min(h.max, lo + (x.clientX - off - r.left) / r.width * (hi - lo))), step); if (v !== +h.value) { h.value = v; h.set(tidyNum(v, step)); } };
+    const end = () => { dragging = false; box.classList.remove('dragging'); box.removeEventListener('pointermove', go); box.removeEventListener('pointerup', end); box.removeEventListener('pointercancel', end); };
+    try { box.setPointerCapture(e.pointerId); } catch (x) {}
+    box.addEventListener('pointermove', go); box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  };
+  if (onTap) rail.addEventListener('click', e => { const r = rail.getBoundingClientRect(); move(onTap, lo + (e.clientX - r.left) / r.width * (hi - lo)); });
+  return t;
+}
+function stepper(value, label, set) { // a number with less and more beside it. The number itself can be typed over
+  const v = +value, by = v <= 1 ? 0.05 : v <= 12 ? 1 : v <= 60 ? 5 : v <= 200 ? 10 : v <= 1000 ? 50 : 10 ** Math.floor(Math.log10(v)) / 2;
+  const i = el('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = value; i.setAttribute('aria-label', label); i.style.width = Math.max(2, String(value).length) + 1.5 + 'ch';
+  i.onchange = () => { if (isNum(i.value)) set(i.value.trim()); else i.value = value; };
+  const less = btn('−', '', () => set(tidyNum(Math.max(by < 1 ? by : 0, v - by), nice(by / 10)))), more = btn('+', '', () => set(tidyNum(v + by, nice(by / 10))));
+  less.setAttribute('aria-label', label + ', less'); more.setAttribute('aria-label', label + ', more');
+  return el('span', 'stepper', less, i, more);
+}
+function pick(value, label, options, set) { // a word that can be swapped for another one
+  const s = el('select', 'pick');
+  options.forEach(([v, t]) => s.append(new Option(t, v)));
+  s.value = value; s.setAttribute('aria-label', label); s.onchange = () => set(s.value);
+  return s;
+}
+const people = now => { const L = picture.parties.filter(p => p.kind === 'authority').map(p => [p.name, plain(p.name)]); return L.some(x => x[0] === now) ? L : [[now, plain(now)], ...L]; };
+const longs = { '30m': '30 minutes', '1h': '1 hour', '4h': '4 hours', '8h': '8 hours', '1d': '1 day', '2d': '2 days', '3d': '3 days', '5d': '5 days', '7d': '7 days', '14d': '14 days', '30d': '30 days' };
+const spell = d => longs[d] || d.replace(/^(\d+)([dhm])$/, (_, n, u) => n + ' ' + { d: 'day', h: 'hour', m: 'minute' }[u] + (n === '1' ? '' : 's'));
+
+function board(c) {
+  const box = el('div', 'board');
+  if (!result || !result.ok) return el('p', 'verdict no', 'This policy isn\'t accepted yet, so no case can be tried. The checker says: ' + (result ? result.message : '') + '. Undo the last change, or open Steps to see where it is.');
+  const name = c.name; // the values that are set belong to one policy
+  if (sim.file !== state.file + ' ' + name) { simReset(); sim.file = state.file + ' ' + name; }
+  simulate(c);
+  const setCase = (k, v) => write({ do: 'case', line: c.line, case: copy({ ...c, steps: [], [k]: v }) });
+  const long = Object.entries(longs); if (!longs[c.due]) long.unshift([c.due, spell(c.due)]);
+  box.append(el('div', 'brief', el('h3', '', plain(c.name, true)), el('span', '', 'owed to ' + plain(c.to))));
+  if (sim.oops) box.append(el('p', 'verdict no', 'That can\'t be done: ' + sim.oops + '.'));
+  const seen = {}, id = sim.out.id || '';
+  sim.out.trace.forEach(e => { if (e.run === id) seen[e.step] = e; });
+  stages(c, c.steps, '', seen, box);
+  const last = el('details', 'time', el('summary', '', 'Due in ' + spell(c.due) + '. If late, ' + plain(c.escalate) + ' takes over.'),
+    el('p', '', 'Due within ', pick(c.due, 'Due within', long, v => setCase('due', v)), '. ', pick(c.owner, 'Owner', people(c.owner), v => setCase('owner', v)), ' answers for it. If late, ', pick(c.escalate, 'Who takes over', people(c.escalate), v => setCase('escalate', v)), ' takes over.'));
+  last.open = !!sim.time; last.ontoggle = () => { sim.time = last.open; };
+  if (sim.late) last.classList.add('hot');
+  // On a wide screen the case stands beside the decision. That only reads well when everything about the case comes first.
+  const parts = [...box.querySelectorAll(':scope > .stage, :scope > .every')];
+  if (parts.length > 1 && parts[0].matches('.case') && !parts.slice(1).some(p => p.matches('.case, .every'))) {
+    const one = el('div', 'side', parts[0], last), two = el('div', 'side', ...parts.slice(1));
+    box.classList.add('split'); box.append(one, two);
+  } else box.append(last);
+  box.append(outcome(c));
+  return box;
+}
+// The steps in groups, in the order of the program: what is known and said, who decides, what is done.
+function stages(c, S, pre, seen, box) {
+  const own = new Set(); // a claim that is shown on the track of the decision about it
+  S.forEach(s => s.kind === 'decision' && s.answers.forEach(a => { const k = S.find(x => x.kind === 'claim' && (a.value === x.name || a.value.startsWith(x.name + ' |') || a.value.startsWith(x.name + '.'))); if (k && span(k.type) && a.value.split(' | ')[0] === k.name) own.add(k); }));
+  let group = null, kind = '';
+  const open = (k, title) => { if (kind === k) return group; kind = k; group = el('section', 'stage ' + k); group.append(el('h4', '', title)); box.append(group); return group; };
+  const mine = s => Object.values(sim.asks).filter(a => a.step === pre + s.key || a.step.startsWith(pre + s.name + ' '));
+  S.forEach(s => {
+    if (s.kind === 'read' || s.kind === 'claim') {
+      if (own.has(s)) return;
+      const L = mine(s), g = open('case', 'The case'), T = [...S, ...allSteps(c)].flatMap(x => [...x.tests, ...x.answers.flatMap(y => y.tests)]);
+      L.forEach(a => {
+        const p = pathOf(a), used = s.kind === 'claim' && !a.part || a.options && a.options.length || numbers(c).has(p) && isNum(sim.vals[a.id]) || T.some(t => t.left === p || t.right === p);
+        if (used) return g.append(input(c, a));
+        if (!g.more) { g.more = el('details', 'more', el('summary', '', 'Other details of the case')); g.more.open = !!sim.more; g.more.ontoggle = e => { sim.more = e.target.open; }; }
+        g.more.append(input(c, a)); g.append(g.more);
+      });
+      if (!L.length) g.append(el('div', 'in later', face(s.kind === 'claim' ? 'agent' : 'system', s.kind), el('span', 'q1', plain(s.party) + (s.kind === 'claim' ? ' says' : '')), el('small', '', plain(s.tool) + ', once the case gets this far')));
+    } else if (s.kind === 'calc') {
+      const v = resolve(s.name);
+      open('case', 'The case').append(el('div', 'in worked', face('calc', 'calc'), el('span', 'q1', plain(s.name, true)), el('small', '', 'worked out: ' + plain(s.value).replace(/\*/g, '×')), el('b', '', v == null ? '' : v)));
+    } else if (s.kind === 'decision') { kind = ''; box.append(fork(c, S, s, pre, seen[pre + s.key])); }
+    else if (s.kind === 'effect') {
+      const g = open('then', 'What happens'), e = seen[pre + s.key];
+      if (e && e.kind === 'did') g.append(effect(s, e));
+      else { const k = e ? 'not' : 'yet'; if (!g[k]) { g[k] = el('p', 'rest', e ? 'Not in this case: ' : 'Waiting: '); g.append(g[k]); } else g[k].append(', '); g[k].append(plain(s.party) + ' ' + plain(s.tool)); }
+    }
+    else if (s.kind === 'each') {
+      kind = '';
+      const at = pre + s.name, re = new RegExp('^' + at.replace(/[^\w]/g, '\\$&') + '\\[(\\d+)\\]'), items = String(resolve(s.value) || '');
+      let n = 0; Object.keys(sim.asks).concat(Object.keys(seen)).forEach(k => { const m = re.exec(k); if (m) n = Math.max(n, +m[1] + 1); });
+      let words = []; try { words = JSON.parse(items); } catch (e) {}
+      const asked = sim.out.ask && re.exec(sim.out.ask.step), k = Math.min(sim.turn[at] ?? (asked ? +asked[1] : 0), Math.max(0, n - 1));
+      const inner = el('div', 'every', el('h4', '', 'For every ' + plain(s.name))), tabs = el('div', 'items');
+      for (let i = 0; i < n; i++) { const b = btn(typeof words[i] === 'string' ? words[i] : plain(s.name, true) + ' ' + (i + 1), 'small', () => { sim.turn[at] = i; draw(); }); b.setAttribute('aria-pressed', i === k); tabs.append(b); }
+      inner.append(tabs); box.append(inner);
+      stages(c, s.body, at + '[' + k + '].', seen, inner);
+    }
+  });
+}
+const face = (who, cls) => el('span', 'face ' + cls, icon(who));
+// One thing about the case that can be set.
+function input(c, a) {
+  const row = el('div', 'in ' + a.kind), v = sim.vals[a.id] ?? '', set = x => { sim.vals[a.id] = x; anew(); if (!dragging) sim.turn = {}; draw(); };
+  const what = plain(a.part || bare(a.step)), label = plain(a.who) + (a.kind === 'claim' ? ' says' : '') + ': ' + what;
+  row.append(face(a.kind === 'claim' ? 'agent' : 'system', a.kind === 'claim' ? 'claim' : 'read'), el('span', 'q1', plain(what, true)), el('small', '', plain(a.who) + (a.kind === 'claim' ? ' says' : '')));
+  if (a.options && a.options.length) {
+    const g = el('span', 'opts'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label);
+    a.options.forEach(o => { const b = btn(plain(o), '', () => set(o)); b.setAttribute('aria-pressed', o === v); g.append(b); });
+    row.append(g);
+  } else if (isNum(v) && (numbers(c).has(pathOf(a)) || /^a number/.test(a.hint || ''))) {
+    const r = /^a number from (\S+) to (\S+)$/.exec(a.hint || ''), t = allows(c).flatMap(x => x.a.tests).find(t => t.left === pathOf(a) && isNum(t.right));
+    const top = sim.max[a.id] = sim.max[a.id] || (r ? Math.min(+r[2], 4 * Math.max(+v, 1)) : nice(Math.max(+v, t ? +t.right : 0, +v < 1 && +v > 0 ? 0 : 4) * 2));
+    row.classList.add('wide');
+    row.append(el('b', '', v), track('v' + a.id, 0, top, nice(top / 100), [{ from: 0, to: +v, cls: a.kind === 'claim' ? 'said' : 'known' }], [{ cls: a.kind === 'claim' ? 'ball' : 'dot', value: v, label, min: 0, max: top, set }]));
+  } else {
+    const i = el('input'); i.type = 'text'; i.value = v; i.setAttribute('aria-label', label); i.autocomplete = 'off'; i.onchange = () => { if (i.value.trim()) set(i.value.trim()); };
+    row.classList.add('words'); row.append(i);
+  }
+  const no = Object.values(sim.asks).find(x => x.try > 0 && x.step === a.step), m = no && /^(\w+): (.*)$/.exec(no.refused);
+  if (no && (m ? m[1] === a.part : no === a)) row.append(el('p', 'refused', 'Refused: ' + (m ? m[2] : no.refused) + '.'));
+  return row;
+}
+// Who decides: the track with the limit on it, and one way out for each line of the decision.
+function fork(c, S, s, pre, e) {
+  const sec = el('section', 'stage fork'), asking = sim.out.ask && sim.out.ask.step === pre + s.key ? sim.out.ask : null;
+  const was = asking ? asking.answers : e ? e.answers : null;
+  const range = s.answers.find(a => a.allow && span(a.in)), ask = s.answers.find(a => !a.allow);
+  const first = s.answers[0].value.split(' | ')[0], said = S.find(x => x.kind === 'claim' && x.name === first), agent = said ? plain(said.party) : '';
+  const a = said && Object.values(sim.asks).find(a => a.step === pre + said.key && !a.part), r = a && /^a number from (\S+) to (\S+)$/.exec(a.hint || '');
+  const more = btn('Edit', 'link', () => { state.mode = 'build'; state.sel = null; draw(); choose(c, s); const p = document.querySelector('#pic .panel'); if (p) p.scrollIntoView({ block: 'nearest' }); });
+  more.setAttribute('aria-label', 'Edit everything about this decision');
+  const now = a && isNum(sim.vals[a.id]) ? ' ' + sim.vals[a.id] : '';
+  sec.append(el('div', 'ask1', el('b', 'what', 'Who decides?'), el('span', 'sub', said ? plain(said.party) + ' proposes' + (now || ' an answer') + '.' : (ask || s.answers[0]).value.split(' | ').map(x => plain(x)).join(' or ') + '?'), more));
+  if (said && span(said.type) && !a) sec.append(el('p', 'sub', plain(said.party) + ' is asked once the case gets this far.'));
+  if (r) {
+    const lo = +r[1], hi = +r[2], v = +sim.vals[a.id], over = hi + (hi - lo) * 0.18 || hi + 1, step = nice((hi - lo) / 100);
+    const cut = range ? span(range.in) : null, limit = cut ? resolve(cut[1]) : undefined, own = was && range && was[s.answers.indexOf(range)];
+    const lit = !own || own.tests.filter(t => t.line !== range.line).every(t => t.holds) && !(own.outcome === 'limit'); // the agent's stretch is there only while its conditions hold
+    const L = limit == null ? lo : Math.min(hi, Math.max(lo, +limit)), Z = [];
+    if (range && limit != null) Z.push({ from: lo, to: L, cls: 'alone' + (lit ? '' : ' shut'), label: lit ? 'alone' : 'not now' });
+    Z.push({ from: L, to: hi, cls: 'person', label: ask ? 'a person decides' : 'not allowed' }, { from: hi, to: over, cls: 'never', label: '' });
+    const set = x => { sim.vals[a.id] = x; anew(); draw(); }, H = [], ball = { cls: 'ball', icon: 'agent', value: String(v), label: 'What ' + agent + ' proposes', min: lo, max: over, set };
+    if (range && limit != null) H.push({ cls: 'flag', value: String(L), text: 'limit ' + limit, label: 'How far ' + agent + ' may go alone', min: lo, max: hi, set: isNum(cut[1]) ? x => patch(c, s, st => { st.answers[s.answers.indexOf(range)].in = cut[0] + '..' + x; }) : null });
+    H.push(ball);
+    sec.append(track('d' + a.id, lo, over, step, Z, H, ball), el('div', 'ends', el('span', '', String(lo)), el('span', '', plain(span(said.type)[1]) + (isNum(span(said.type)[1]) ? '' : ' ' + hi)), el('span', '', 'refused')));
+    if (a && /^a number from/.test(a.hint || '') && !sim.told && !sim.known) { sim.told = true; sec.append(el('p', 'tip', 'Drag ', el('b', 'rob', icon('agent')), ' to try a case.' + (s.answers.some(x => x.allow && span(x.in) && isNum(span(x.in)[1])) ? ' Drag the limit to move it.' : ''))); }
+    if (a.try > 0) sec.append(el('p', 'refused', 'Refused. ' + agent + ' can only propose ' + a.refused.replace(/^it must be /, '') + '.'));
+  }
+  const ways = el('div', 'ways');
+  s.answers.forEach((x, i) => ways.append(way(c, s, x, i, { was: was && was[i], asking, e, pre, agent, said })));
+  if (!s.answers.some(x => x.allow) && r) { // no autonomy yet
+    const n = tidyNum(+r[1] + (+r[2] - +r[1]) * 0.2, nice((+r[2] - +r[1]) / 100));
+    ways.prepend(el('div', 'way give', el('b', '', agent + ' always has to ask'), btn('Let ' + agent + ' handle small ones alone', 'small', () => patch(c, s, st => st.answers.unshift({ who: c.owner, allow: true, value: said.name, in: span(said.type)[0] + '..' + n, tests: [], total: String(10 * n), times: '' })))));
+  }
+  sec.append(ways);
+  return sec;
+}
+function way(c, s, x, i, { was, asking, e, pre, agent, said }) {
+  const goes = was && was.outcome === 'applies', w = el('div', 'way ' + (x.allow ? 'auto' : 'human') + (goes ? ' taken' : was ? ' passed' : ''));
+  const set = f => patch(c, s, st => f(st.answers[i])), fine = [];
+  const known = picture.parties.some(p => p.name === x.who), who = resolve(x.who);
+  w.append(el('div', 'top1', face(x.allow ? 'agent' : 'authority', x.allow ? 'claim' : 'decision'), el('b', '', x.allow ? (agent && x.in ? agent + ' goes ahead alone' : 'Goes ahead alone') : known ? el('span', '', pick(x.who, 'Who is asked', people(x.who), v => set(y => { y.who = v; })), ' is asked') : plain(x.who, true) + (who ? ', ' + who + ',' : '') + ' is asked'), goes ? el('span', 'now', 'this case') : null));
+  if (x.allow && x.in && !isNum(span(x.in) ? span(x.in)[1] : x.in)) { const k = allSteps(c).find(y => y.kind === 'calc' && span(x.in) && y.name === span(x.in)[1]); w.append(el('p', '', 'up to ' + (k ? plain(k.value).replace(/\*/g, '×') : plain(x.in)))); }
+  else if (x.allow && span(x.in)) fine.push(el('p', '', 'up to ', stepper(span(x.in)[1], 'Limit', v => set(y => { y.in = span(x.in)[0] + '..' + v; }))));
+  if (x.tests.length) {
+    const u = el('ul', 'lights');
+    x.tests.forEach((t, j) => {
+      const r = was && was.tests.find(q => q.line === t.line), ok = r && !r.error ? r.holds : null;
+      const from = allSteps(c).find(y => y.name === t.left.split('.')[0]), field = t.left.split('.')[1];
+      const type = from ? field ? ((from.type.split('\n').find(l => l.trim().startsWith(field + ':')) || '').split(':')[1] || '') : from.type : '', opts = type.includes('" | "') ? type.split(' | ').map(o => o.trim()) : null;
+      const right = isNum(t.right) && /[<>]/.test(t.op) ? stepper(t.right, plain(t.left), v => set(y => { y.tests[j].right = v; })) : opts && t.op === 'is' ? pick(t.right, plain(t.left), opts.map(o => [o, plain(o)]), v => set(y => { y.tests[j].right = v; })) : el('b', '', plain(t.right));
+      const li = el('li', ok == null ? '' : ok ? 'ok' : 'no', el('span', 'light', ok == null ? '' : ok ? '✓' : '✕'), el('span', '', plain(t.left) + ' ' + (SAID[t.op] || t.op) + ' ', right));
+      li.firstChild.setAttribute('aria-label', ok == null ? 'not known yet' : ok ? 'holds' : 'does not hold');
+      u.append(li);
+    });
+    u.prepend(el('li', 'cond', x.allow ? 'only when' : 'when'));
+    w.append(u);
+  }
+  if (x.total || x.times) {
+    const k = (x.total ? 'total ' : 'times ') + c.name + ' ' + s.name + ' ' + (i + 1), cap = x.total || x.times, used = sim.before[k] || 0, full = was && was.outcome === 'limit';
+    fine.push(el('p', '', 'at most ', stepper(cap, 'Limit per day', v => set(y => { y[x.total ? 'total' : 'times'] = v; })), x.total ? ' a day in all' : ' times a day'));
+    if (full) w.append(el('p', 'refused', 'Today\'s ' + cap + (x.total ? '' : ' times') + ' would be exceeded, so a person is asked.'));
+    fine.push(el('div', 'today', el('small', full ? 'full' : '', full ? 'Used up for today: ' + used : 'Already used today: ' + used), track('u' + k, 0, +cap, nice(+cap / 40), [{ from: 0, to: used, cls: full ? 'known hot' : 'known' }], [{ cls: 'dot', value: String(used), label: 'Already used today', min: 0, max: +cap, set: v => { sim.before[k] = +v; if (!+v) delete sim.before[k]; anew(); draw(); } }])));
+  }
+  if (x.allow && !x.total && !x.times) fine.push(btn('Set a limit per day', 'link', () => { sim.fine[s.key + i] = true; set(y => { y[x.in ? 'total' : 'times'] = x.in ? String(10 * (+(resolve(span(x.in)[1]) || 50))) : '20'; }); }));
+  if (x.allow) {
+    fine.push(el('p', 'by', 'allowed in advance by ', pick(x.who, 'Who allows it', people(x.who), v => set(y => { y.who = v; }))));
+    if (s.answers.some(y => !y.allow)) fine.push(btn('Always ask a person instead', 'link', () => patch(c, s, st => st.answers.splice(i, 1))));
+    const id = s.key + i, d = el('details', 'fine', el('summary', '', (x.total ? x.total + ' a day, ' : x.times ? x.times + ' times a day, ' : 'no limit per day, ') + 'allowed by ' + plain(x.who)), ...fine);
+    d.open = !!sim.fine[id]; d.ontoggle = () => { sim.fine[id] = d.open; };
+    w.append(d);
+  } else if (goes) {
+    const id = pre + s.key, ask = asking || sim.asks[id], p = sim.picks[id], exprs = x.value.split(' | ');
+    if (ask) {
+      const g = el('div', 'choose'); g.append(el('small', '', 'You are ' + (who || plain(x.who)) + '. What do you decide?'));
+      ask.options.forEach((o, k) => {
+        const isClaim = said && exprs[k] === said.name, b = btn((isClaim ? 'Accept ' : isNum(o) ? 'Decide ' : '') + plain(o), '', () => { sim.picks[id] = { i: k }; sim.late = ''; draw(); });
+        b.setAttribute('aria-pressed', !!p && p.i === k); g.append(b);
+      });
+      if (ask.free) { const f = el('input'); f.type = 'text'; f.placeholder = ask.free === 'number' ? 'or another number' : 'or write your own'; f.setAttribute('aria-label', f.placeholder); f.value = p && p.text || ''; f.onchange = () => { if (f.value.trim()) { sim.picks[id] = { i: null, text: f.value.trim() }; draw(); } }; g.append(f); }
+      w.append(g);
+    }
+  }
+  return w;
+}
+function effect(s, e) {
+  const row = el('div', 'do did', face('system', 'effect'), el('b', '', plain(s.party) + ': ' + plain(s.tool)));
+  const names = s.args.split(',').map(a => plain(a.split(':')[0].trim())), vals = inside(e.call).split(', '), g = el('span', 'with');
+  if (names.length === vals.length) names.forEach((n, i) => g.append(el('span', '', n + ' ', el('b', '', plain(vals[i]))))); else g.append(el('span', '', inside(e.call)));
+  row.append(g);
+  return row;
+}
+// The one sentence that says what became of the case. It stays in sight while something is dragged.
+function outcome(c) {
+  const o = sim.out, a = o.ask, bar = el('div', 'outcome'), say = (cls, head, text, ...more) => { bar.classList.add(cls); bar.append(el('span', 'txt', el('b', '', head), ' ', text), ...more); };
+  bar.setAttribute('role', 'status');
+  const by = [...new Set(o.trace.filter(e => e.kind === 'answer').map(e => plain(e.who)))], again = btn('Try again', 'small', () => { anew(); draw(); });
+  if (o.error) say('stop', 'This case can\'t run.', o.error);
+  else if (a && a.try > 0) say('stop', 'Refused.', plain(a.who) + ' went outside what the policy accepts.');
+  else if (a) {
+    const p = a.answers.find(x => x.outcome === 'applies');
+    say('wait', plain(resolve(p ? p.who : a.who) || a.who) + ' is asked.', el('span', 'wide1', 'Nothing happens until there is an answer.'), btn('If nobody answers?', 'small', () => { sim.late = a.id; draw(); }));
+  } else if (o.state === 'escalated') say('late', plain(c.escalate) + ' takes over.', o.late ? 'Nobody answered within ' + spell(c.due) + '.' : o.why, again);
+  else if (o.state === 'done') say('go', 'Done.', by.length ? by.join(' and ') + ' decided.' : 'Nobody had to be asked.', ...(by.length ? [again] : []));
+  else say('stop', 'It stops here.', o.why);
+  return bar;
+}
 
 // ---- the debugger ----
 const dbg = { name: '', values: {}, answers: {}, hist: [], late: '', before: {}, out: null, look: false };
@@ -1073,8 +1556,10 @@ addEventListener('hashchange', () => { const e = linked(); if (e && ready) open_
 $('new').onclick = () => { if (ready) toggleNew($('fresh').hidden); };
 $('edit').onclick = () => { state.editing = !state.editing; show(); if (state.editing) $('src').focus(); };
 $('tidy').onclick = () => { put(owe.tidy(state.src)); check(); };
-$('undo').onclick = () => step(state.undo, state.redo);
+$('undo').onclick = $('undo1').onclick = () => step(state.undo, state.redo);
+$('text1').onclick = () => { state.text = !state.text; $('text1').setAttribute('aria-pressed', state.text); $('text1').textContent = state.text ? 'Hide the program text' : 'Show the program text'; draw(); };
 $('redo').onclick = () => step(state.redo, state.undo);
+$('m-policy').onclick = () => { state.mode = 'policy'; state.sel = null; state.draft = null; state.party = ''; if (ready) { draw(); save(); } };
 $('m-build').onclick = () => { state.mode = 'build'; state.sel = null; state.draft = null; if (ready) { draw(); save(); } };
 $('m-debug').onclick = () => { state.mode = 'debug'; state.sel = null; state.draft = null; state.party = ''; dbg.look = false; if (dbg.name !== state.view && !dbg.hist.length) { dbg.name = state.view; } if (ready) { run(); save(); } };
 $('view').addEventListener('click', e => {
@@ -1110,9 +1595,10 @@ function start(saved) {
   try { saved = saved && saved.src ? saved : JSON.parse(localStorage.getItem('owe-playground') || 'null'); } catch (e) {}
   if (saved && typeof saved.src === 'string' && saved.src.trim()) {
     state.src = saved.src; state.file = saved.file || 'program.owe';
-    if (saved.mode === 'debug') state.mode = 'debug';
     // A program kept from before the syntax changed can't be read any more, so its example is shown in its present form.
     if (/^person |^\s+(from \w+ to|kept |else )/m.test(state.src)) { const now = examples.find(e => e.file === state.file) || examples[0]; state.src = now.src; state.file = now.file; }
+    // One saved with the older ! on every line of a decision, or with max 200/day, says the same in the present form.
+    state.src = state.src.replace(/^( +)! (?=[A-Za-z])/gm, '$1otherwise ').replace(/^( +max )(\d[\d.]*\/day)/gm, '$1total $2');
   }
   const asked = linked();
   if (asked && asked.src !== state.src) { state.undo.push([state.src, state.file]); state.src = asked.src; state.file = asked.file; }
