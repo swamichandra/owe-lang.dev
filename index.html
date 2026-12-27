@@ -8,6 +8,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Owe</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
@@ -21,7 +23,7 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* Four sizes of text: 26 and 18 for headings, 17 for reading, 15 for labels and notes. Code is 14, which looks the same size as 15. The title and the lead are the only others. */
 :root{--ink:#161514;--sub:#5C574F;--line:#E3DBCE;--orange:#F4511E;--deep:#B8380F;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--head:Outfit,Inter,sans-serif;--small:15px;--code:14px}
@@ -220,7 +222,7 @@ dt.c{white-space:pre}
 <div class="card owe"><h3><svg aria-hidden="true" width="36" height="36" viewBox="0 0 480 480" style="vertical-align:-5px;margin-right:10px"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg>Owe</h3><small>States what the agent may do, and is checked before it runs</small></div>
 <div class="w two"><span><i class="m r">=</i>read</span><span><i class="m e">&gt;</i>effect</span></div>
 <div class="card"><h3>Systems</h3><small>Applications, databases, transactions, over MCP</small></div>
-<div class="under"><div class="card"><h3>People</h3><small><i class="m d">!</i> set the limits and decide what is outside them</small></div><div class="card"><h3>Log</h3><small>Who authorized each action and on what information. Verified by a separate program</small></div></div>
+<div class="under"><div class="card"><h3>People</h3><small><i class="m d">!</i> set the limits and decide what is outside them</small></div><div class="card"><h3>Log</h3><small>Who authorized each action, and on what information. <code>owe verify</code> checks it against the program</small></div></div>
 </div>
 </section>
 
@@ -291,89 +293,20 @@ dt.c{white-space:pre}
 <div><dt>Do I have to rebuild my agent?</dt><dd>No. The agent calls Owe over MCP or HTTP. Remove the agent's own credentials for those systems, and every action it takes there goes through the program.</dd></div>
 <div><dt>Does it work with our identity system?</dt><dd>Yes. An authority can require verified attributes, such as an approval level of 3 or more. Your identity provider supplies them with each decision, and the log records them.</dd></div>
 <div><dt>What does Owe guarantee?</dt><dd>The checker accepts a program only if every action in it rests on a decision by an authority. An agent's claim is never enough. This is tested, and not yet formally proven.</dd></div>
-<div><dt>Can I use it today?</dt><dd>Yes, to write, check and rehearse your own policies. The checker, the reference runtime and the log verifier all work. Owe is a prototype, so keep it out of production for now.</dd></div>
+<div><dt>Can I use it today?</dt><dd>Yes, to write, check and rehearse your own policies. The checker, the reference runtime and the verifier all work. Owe is a prototype, so keep it out of production for now.</dd></div>
 </dl>
 </section>
 
 <section class="links" aria-label="Links">
 <a class="card" href="play/"><h3>Playground</h3><p>Set limits and try cases without code, or write and debug the program, with 21 examples</p></a>
 <a class="card" href="manual.html"><h3>Manual</h3><p>The whole language, from the first program to the grammar</p></a>
-<a class="card" href="architecture.html"><h3>Architecture</h3><p>Where Owe fits around an agent, in one picture</p></a>
-<a class="card" href="https://github.com/swamichandra/owe"><h3>Code</h3><p>The checker, a reference runtime and a log verifier, in Go. Open source on GitHub</p></a>
+<a class="card" href="architecture.html"><h3>Architecture</h3><p>Where Owe fits around an agent, in one diagram</p></a>
+<a class="card" href="https://github.com/swamichandra/owe"><h3>Code</h3><p>The checker, a reference runtime and a verifier for its log, in Go. Open source on GitHub</p></a>
 </section>
 
 <footer><span>By Swami Chandrasekaran. A personal project, not affiliated with his employer.</span><span><a href="https://github.com/swamichandra/owe/blob/main/LICENSE">Apache License 2.0</a></span></footer>
 </main>
 <script src="play/examples.js" defer></script>
-<script>
-{
-  const film = document.getElementById('film'), play = document.getElementById('play');
-  film.controls = false; play.hidden = false; // without this script the browser's own controls are there
-  play.onclick = () => { film.controls = true; play.hidden = true; film.focus(); film.play().catch(() => {}); };
-  film.addEventListener('ended', () => { film.controls = false; play.hidden = false; film.load(); });
-}
-// The wall of examples. A card unveils its program under its own row. Once the examples are there, a card stops being a
-// link, so that nothing around the page can follow it. Without the examples or without scripts, it stays a link to the playground.
-{
-  const wall = document.getElementById('wall'), box = document.getElementById('unveil'), code = document.getElementById('unveil-code');
-  const words = new Set('agent allows and as authority day decides done due each escalate false if in input is list max may not number of owe owner party sum system text times to true'.split(' '));
-  const chip = {'=': 'r', '?': 'c', '!': 'd', '>': 'e'};
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
-  function line(text) {                       // one line of a program, set like the program at the top of the page
-    const out = document.createDocumentFragment();
-    if (text.trimStart().startsWith('#')) { out.append(el('span', 'x', text)); return out; }
-    const m = /^(\s*(?:[a-z_][a-z0-9_]*\s+)?)([=?!>])(\s.*)$/.exec(text);
-    let rest = text;
-    if (m && !words.has(m[1].trim())) { out.append(m[1], el('i', 'm ' + chip[m[2]], m[2])); rest = m[3]; }
-    for (const part of rest.split(/("[^"]*"|[A-Za-z_][A-Za-z0-9_]*)/)) {
-      if (words.has(part)) out.append(el('b', '', part));
-      else if (/^[A-Z]/.test(part)) out.append(el('u', '', part));
-      else out.append(part);
-    }
-    return out;
-  }
-  let open = null;
-  function place() {                          // the program goes under the row of its card
-    const cards = [...wall.querySelectorAll('.lot')], cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length;
-    const last = Math.min(cards.length, Math.ceil((cards.indexOf(open) + 1) / cols) * cols) - 1;
-    if (cards[last].nextElementSibling !== box) cards[last].after(box);
-  }
-  function close() {
-    if (open) { open.classList.remove('on'); open.setAttribute('aria-expanded', 'false'); }
-    open = null; box.hidden = true;
-  }
-  function show(card) {
-    const all = window.OWE_EXAMPLES || [], ex = all.find(e => e.file === card.dataset.file);
-    if (!ex) return false;
-    const was = open; close(); if (was === card) return true;
-    open = card; card.classList.add('on'); card.setAttribute('aria-expanded', 'true');
-    document.getElementById('unveil-t').textContent = card.querySelector('.t').textContent;
-    document.getElementById('unveil-says').textContent = card.dataset.says;
-    document.getElementById('unveil-open').href = card.dataset.href;
-    const lines = ex.src.replace(/\s+$/, '').split('\n');
-    while (lines.length && (lines[0].startsWith('#') || !lines[0].trim())) lines.shift();   // the card already says what the comment says
-    code.replaceChildren(); lines.forEach((l, i) => code.append(line(l), i < lines.length - 1 ? '\n' : ''));
-    place(); box.hidden = false;
-    box.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
-    return true;
-  }
-  addEventListener('DOMContentLoaded', () => {   // the examples load before this, or not at all
-    if (!window.OWE_EXAMPLES) return;
-    wall.querySelectorAll('.lot').forEach(card => {
-      card.dataset.href = card.getAttribute('href'); card.removeAttribute('href');
-      card.setAttribute('role', 'button'); card.tabIndex = 0;
-      card.setAttribute('aria-expanded', 'false'); card.setAttribute('aria-controls', 'unveil');
-    });
-    wall.addEventListener('click', e => { const card = e.target.closest('.lot'); if (card) { e.preventDefault(); show(card); } });
-    wall.addEventListener('keydown', e => {
-      const card = e.target.closest('.lot');
-      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(card); }
-    });
-  });
-  document.getElementById('unveil-close').onclick = () => { const c = open; close(); if (c) c.focus(); };
-  addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const c = open; close(); c.focus(); } });
-  addEventListener('resize', () => { if (open) place(); });
-}
-</script>
+<script src="index.js" defer></script>
 </body>
 </html>

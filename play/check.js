@@ -19,7 +19,7 @@ WebAssembly.instantiate(fs.readFileSync(wasm), go.importObject).then(async r => 
   if (!c.ok || c.picture.cases[0].name !== 'refund' || !c.who.startsWith('Shop.settle, in refund\n')) fail('hello.owe: ' + JSON.stringify(c));
   c = J(owe.check(hello.replace('amount: pay', 'amount: offer')));
   if (c.ok || c.line !== 20 || !c.message.includes('Someone has to decide first')) fail('a wrong program: ' + JSON.stringify(c));
-  if (!c.picture || !c.picture.cases[0].steps[3].wires.some(w => w.from === 'offer' && w.trust === 'claim')) fail('a refused program still has a picture: ' + JSON.stringify(c.picture));
+  if (!c.picture || !c.picture.cases[0].steps[3].wires.some(w => w.from === 'offer' && w.trust === 'claim')) fail('a rejected program still has a picture: ' + JSON.stringify(c.picture));
   if (J(owe.check('owe')).picture !== null) fail('text that can\'t be read has no picture');
   const loose = hello.replace('paid  =', 'paid =');
   if (J(owe.check(loose)).tidy || !J(owe.check(hello)).tidy || owe.tidy(loose) !== hello) fail('tidy: ' + owe.tidy(loose));
