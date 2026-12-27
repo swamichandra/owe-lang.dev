@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<!--
+  The Owe Language: the manual.
+  Copyright 2026 Swami Chandrasekaran
+  SPDX-License-Identifier: Apache-2.0
+  Author: Swami Chandrasekaran
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Owe Language</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
+<meta name="description" content="The manual of Owe, a policy language for AI agents: what it is for, how to write and run a program, and every part of the language.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700&display=swap">
+<style>
+:root{--ink:#161514;--sub:#5C574F;--line:#E3DBCE;--orange:#F4511E;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#FBF7F0;color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif}
+main{max-width:800px;margin:0 auto;padding:28px 20px 64px}
+.top{font-weight:600;font-size:15px;margin-bottom:28px}
+a{color:inherit;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:4px}
+h1{font:900 clamp(40px,8vw,64px)/1.02 Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--orange);margin:0 0 20px}
+h2{font:700 27px/1.25 Outfit,Inter,sans-serif;margin:52px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+h3{font:700 19px/1.3 Outfit,Inter,sans-serif;margin:30px 0 6px}
+p,ul,ol{margin:0 0 14px}
+li{margin-bottom:6px}
+code{font:400 .88em var(--mono);background:#F1EADF;border-radius:5px;padding:1px 5px}
+pre{font:400 14px/1.7 var(--mono);background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:0 0 16px}
+pre code{background:none;padding:0;font-size:inherit}
+.scroll{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#F6F0E6;font-weight:600}
+@media (max-width:480px){body{font-size:16px}pre{font-size:12px;padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a href="./">Owe</a> / Manual</div>
+<h1 id="the-owe-language">The Owe Language</h1>
+<p>Owe is a policy language that makes the authority given to AI agents exact and checkable. An Owe program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.</p>
+<p>AI agents are becoming capable of far more than organizations are prepared to let them do. The limits of an agent’s authority are seldom written down in a form that anyone can verify, so organizations either withhold autonomy or grant it on trust. With Owe, a person exercises judgment once and writes it down as limits, and that judgment is amortized across every action the agent takes within them.</p>
+<p>Owe treats everything an agent asserts as a claim. A claim becomes an action only through a decision, which a person makes in advance, with limits, or at the moment it is needed. A checker rejects any program that would allow otherwise.</p>
+<p>The name comes from what a program states: a piece of work is owed to someone by a certain time, and a named authority is accountable for it. That piece of work, together with its terms, is called a commitment.</p>
+<h2 id="1-what-owe-is-for">1. What Owe is for</h2>
+<p>When an AI agent pays, sends or deletes something it shouldn’t have, three questions follow. Who authorized it? What did that person know? Could it happen again? In most systems the answers are spread over code, prompts and settings, and only the team that built the system can reconstruct them.</p>
+<p>Requiring a person to approve everything doesn’t solve this. It removes the reason for having an agent, and someone who approves hundreds of cases a day is no longer exercising judgment.</p>
+<p>Owe puts the limits into the program. Within them an agent acts autonomously, and beyond them it requires a decision from a person. Either way, every action can be traced to the person who authorized it and to the information it rested on.</p>
+<h3 id="why-a-language">Why a language</h3>
+<p>Libraries and frameworks for building agents can pause before an action and ask a person. That step is code a developer chose to add, and four things follow:</p>
+<ul><li><p>Approval is optional, because other code in the same program can perform the action without it.</p></li><li><p>Demonstrating that no such path exists requires an analysis of the entire codebase and everything it loads.</p></li><li><p>A limit such as “up to 20 without asking” is a condition inside a function, and no named person owns it.</p></li><li><p>The record of what happened is whatever the code chose to log.</p></li></ul>
+<p>In Owe, an action can be expressed only through a decision. A checker reads each program before it runs and rejects it if an agent could act outside its limits. Questions about authority therefore have exact answers from the text of the program alone. The <code>who</code> command lists, for every action, who can cause it and which agents can influence it.</p>
+<h3 id="what-someone-else-can-check">What someone else can check</h3>
+<p>Owe is built so that a person who didn’t write a system can verify it.</p>
+<div class="scroll"><table><thead><tr><th>What</th><th>How it can be verified</th></tr></thead><tbody><tr><td>The language</td><td>Its guarantee can be stated exactly: nothing an agent claims reaches an action unless a person decided it, for that case or in advance. The checker enforces this guarantee and is tested against it. There is no formal proof.</td></tr><tr><td>A program</td><td>It is short enough to read, and the checker accepts or rejects it without the agent’s code. That the agent holds no credentials of its own has to be established separately.</td></tr><tr><td>A run</td><td>Every result is in a log whose entries are chained together, so an altered entry is detected. <code>owe-verify</code> recomputes each case from its program and reports any deviation. Neither can detect that the newest entries were removed.</td></tr></tbody></table></div>
+<p>A program is also a control that can be tested. Limits of authority, separation of duties, deadlines and escalation are lines in it, where an auditor can read them and run them.</p>
+<h3 id="principles">Principles</h3>
+<ol><li><p><strong>An agent’s output is a claim.</strong> It carries no authority until a person has decided what may be done with it.</p></li><li><p><strong>Agents are autonomous within limits.</strong> A person sets the limits once, for a single case and for a whole day. Inside them the agent acts at once and nobody is asked.</p></li><li><p><strong>Human judgment is reserved for the decisions that need it.</strong> Whatever falls outside the limits goes to one named person, who sees where each value came from and has a real choice.</p></li><li><p><strong>Someone is always accountable for the result.</strong> Every piece of work has an owner, a deadline and an authority that takes over, whether or not anyone was asked.</p></li><li><p><strong>The language enforces the limits.</strong> A program that would let an agent exceed them doesn’t run.</p></li><li><p><strong>Anyone can verify it.</strong> A program is short enough for the people named in it to read, and exact enough for an outsider to check.</p></li></ol>
+<h3 id="where-owe-sits">Where Owe sits</h3>
+<p>An agent is a model with a harness around it. The harness is the software that gives the model its input, context, memory and tools, and that watches what it does. A harness has to settle authority before it grants autonomy, which means deciding what the agent may do before letting it act. Owe is that part of a harness, written as a language.</p>
+<p>Owe stands between the agent and the systems the agent can change. Owe acts when the request is inside the limits, asks a named person when it is outside them, and refuses anything else. Every action is recorded with who authorized it. This requires that the agent has no credentials of its own for those systems. The diagram <a href="architecture.html">Where Owe fits in an AI agent</a> shows this.</p>
+<div class="scroll"><table><thead><tr><th>Part of a harness</th><th>What Owe does</th></tr></thead><tbody><tr><td>Authority and delegation</td><td>States the limits for one case and for a day, the owner of each agent, and who takes over</td></tr><tr><td>Trusted and untrusted values</td><td>Distinguishes a read (<code>=</code>) from a claim (<code>?</code>), and the checker enforces the distinction</td></tr><tr><td>Record of decisions</td><td>Keeps the log, explains a case with <code>why</code>, and tests a change of rules with <code>whatif</code></td></tr><tr><td>Credentials for systems</td><td>Nothing. The software that runs the program holds them, and the agent must not</td></tr><tr><td>Identity</td><td>Accepts verified attributes of a person as values. Owe issues no identities</td></tr><tr><td>Context, memory and monitoring of the model</td><td>Nothing. These belong to the harness</td></tr></tbody></table></div>
+<h3 id="when-to-use-it">When to use it</h3>
+<p>Owe is worth its cost where actions have consequences and someone outside the team has to be able to verify them. Examples are paying a claim, approving a loan, releasing software, changing a contract, and deciding whether an AI model stays in use.</p>
+<p>Its first readers are the people who have to approve an agent before it gets access to anything: risk, audit and security teams, and the engineers who run the platform. They review one short file and the credentials the agent holds.</p>
+<p>The agents can be written in any language or framework, and the systems they work with stay as they are. An Owe program connects them to the people who are accountable for them.</p>
+<h2 id="2-first-programs">2. First programs</h2>
+<h3 id="the-shape-of-a-program">The shape of a program</h3>
+<p>A program begins with who takes part. Then it states each piece of work that is owed: six terms, an empty line, and the steps.</p>
+<pre><code>party Name              someone who is owed something, such as a customer
+authority Name          a role that decides and is accountable, held by a person
+agent Name              an AI agent
+    owner: Name         the authority accountable for the agent
+system Name             ordinary software
+
+owe name                what is owed, such as a refund
+    to: Name            whom it is owed to
+    input: name         what identifies one case, such as an order
+    owner: Name         the authority accountable for the work
+    due: 2d             how long the work may take
+    done: System.check(name)
+                        how a system confirms that the work is done
+    escalate: Name      the authority that takes over if it isn’t
+
+    steps</code></pre>
+<p>Each step has a mark that shows what kind of step it is:</p>
+<div class="scroll"><table><thead><tr><th>Mark</th><th>Kind of step</th><th>What it does</th></tr></thead><tbody><tr><td><code>=</code></td><td>a read</td><td>looks up a fact in a system, or calculates one</td></tr><tr><td><code>?</code></td><td>a claim</td><td>asks an agent, whose answer has no authority yet</td></tr><tr><td><code>!</code></td><td>a decision</td><td>is made by an authority, in advance with <code>allows</code> or when asked with <code>decides</code></td></tr><tr><td><code>&gt;</code></td><td>an effect</td><td>changes something in a system</td></tr></tbody></table></div>
+<p>The way a name is written shows what it is. A capital letter means someone or something that takes part. A small letter means a name chosen by whoever writes the program, and such a name is created in four places only: after <code>owe</code>, after <code>input:</code>, to the left of a mark, and after <code>each</code>. Every other word belongs to the language, and there are 31 of them.</p>
+<h3 id="a-first-program">A first program</h3>
+<p>A customer requests a refund, and an agent proposes the amount. The manager allows refunds of up to 20 in advance, to a total of 200 in a day, so those are paid without anyone being asked. The manager decides the rest. <code>owe new hello.owe</code> writes the program to a file:</p>
+<pre><code>party Customer
+authority Manager, Director
+agent Helper
+    owner: Manager
+system Shop
+
+owe refund
+    to: Customer
+    input: order
+    owner: Manager
+    due: 2d
+    done: Shop.is_settled(order)
+    escalate: Director
+
+    paid  = Shop.amount_paid(order)
+    offer ? Helper.refund_due(order, paid) as 0..paid
+    pay   ! Manager allows offer in 0..20
+              max 200/day
+          ! Manager decides offer | 0
+    &gt; Shop.settle(order, amount: pay)</code></pre>
+<div class="scroll"><table><thead><tr><th>Lines</th><th>What they say</th></tr></thead><tbody><tr><td><code>party</code> to <code>system</code></td><td>A customer, two authorities, an agent whose owner is the manager, and the shop’s software take part.</td></tr><tr><td><code>owe refund</code> to <code>escalate</code></td><td>A customer is owed a refund for an order within two days. The manager owns it. It is done when the shop confirms it, and the director takes over if that takes too long.</td></tr><tr><td><code>paid =</code></td><td>The amount the customer paid is looked up in the shop.</td></tr><tr><td><code>offer ?</code></td><td>The agent proposes an amount between 0 and what was paid.</td></tr><tr><td><code>pay !</code></td><td>The manager allows an offer of up to 20, until such refunds add up to 200 in a day. In every other case the manager is asked, and decides on the offer or 0.</td></tr><tr><td><code>&gt;</code></td><td>The shop settles the order with the amount that was decided.</td></tr></tbody></table></div>
+<p>The <a href="play/">Owe playground</a> runs this program in a web page, with nothing to install. The rest of this manual uses the <code>owe</code> command, and section 8 says how to install it. The transcripts call it as <code>./owe</code>, from the folder it was built in.</p>
+<p><code>owe try</code> rehearses a program. It asks what each system, agent and person would answer, and nothing is sent:</p>
+<pre><code>$ ./owe try hello.owe A7
+Rehearsing refund(A7). Nothing real is called. You answer for each system, agent and person.
+
+Owe reads Shop.amount_paid(A7).
+  What does Shop return? 80
+Owe asks the agent for Helper.refund_due(A7, 80).
+  What does Helper claim, a number from 0 to 80? 12
+Manager allowed pay = 12 in advance, so nobody is asked.
+Owe would now call Shop.settle(A7, 12).
+Owe reads Shop.is_settled(A7) to see whether the work is done.
+  What does Shop return, true or false? true
+
+refund(A7): done.
+Nothing was sent.</code></pre>
+<p>The agent proposed 12, which is within the manager’s limit, so the refund went ahead and nobody was asked. Run it again and let the agent propose 60:</p>
+<pre><code>$ ./owe try hello.owe A7
+Rehearsing refund(A7). Nothing real is called. You answer for each system, agent and person.
+
+Owe reads Shop.amount_paid(A7).
+  What does Shop return? 80
+Owe asks the agent for Helper.refund_due(A7, 80).
+  What does Helper claim, a number from 0 to 80? 60
+Manager decides pay: 60 or 0.
+  What does Manager decide? 0
+Owe would now call Shop.settle(A7, 0).
+Owe reads Shop.is_settled(A7) to see whether the work is done.
+  What does Shop return, true or false? true
+
+refund(A7): done.
+Nothing was sent.</code></pre>
+<p>This time the manager was asked and refused, so the order is settled with no refund. The agent has no path around that decision. Change the last line to <code>&gt; Shop.settle(order, amount: offer)</code> and check the program:</p>
+<pre><code>$ ./owe check hello.owe
+hello.owe, line 20: Shop.settle would act on offer, which is only what Helper claims. Someone has to decide first</code></pre>
+<p>Every program in this manual can be rehearsed in the same way. Add <code>--late</code> to rehearse a missed deadline:</p>
+<pre><code>$ ./owe try hello.owe A7 --late
+Rehearsing refund(A7). Nothing real is called. You answer for each system, agent and person.
+
+refund(A7): escalated. Director takes over. Reason: the deadline passed (looking up paid)
+Nothing was sent.</code></pre>
+<h3 id="with-systems-connected">With systems connected</h3>
+<p>A customer asks for a refund. One agent judges the risk of fraud and another proposes an amount. Small, low-risk refunds are paid without asking anyone, because the head of risk allows them in advance. The head of customer care decides all the others.</p>
+<p>The <code>demo</code> command below puts this program, <code>first.owe</code>, in a folder called <code>work</code>:</p>
+<pre><code>party Customer
+authority CareLead, RiskHead, Director
+agent Fraud, Support
+    owner: CareLead
+system Orders, Till
+
+owe refund
+    to: Customer
+    input: ticket
+    owner: CareLead
+    due: 2d
+    done: Orders.is_closed(ticket)
+    escalate: Director
+
+    order = Orders.find(ticket)
+    risk  ? Fraud.assess(order) as &quot;low&quot; | &quot;high&quot;
+    offer ? Support.propose(order, risk) as 0..order.paid
+    pay   ! RiskHead allows offer in 0..50
+              if risk is &quot;low&quot;
+          ! CareLead decides offer | 0
+    &gt; Till.refund(ticket, amount: pay)</code></pre>
+<p><code>Fraud</code> claims that the risk is low or high, and <code>Support</code> claims an amount between 0 and what the customer paid. <code>RiskHead</code> allows small amounts in advance while the risk is low. In every other case <code>CareLead</code> is asked, and decides on the offer or 0. A refund of 0 closes the ticket.</p>
+<h3 id="running-it">Running it</h3>
+<p>This program needs an order system, a payment system and a model. The command starts pretend ones, and writes a file called <code>connect.json</code> that tells Owe where they are:</p>
+<pre><code>$ ./owe demo work</code></pre>
+<p>Leave it running, open a second terminal, and check the program:</p>
+<pre><code>$ ./owe check work/first.owe
+ok: refund</code></pre>
+<p>Ticket T1 is for 30, which <code>RiskHead</code> allows in advance, so it is paid at once:</p>
+<pre><code>$ ./owe run work/first.owe refund T1
+refund(T1): done.</code></pre>
+<p>Ticket T2 is for 80, so it waits for the care lead:</p>
+<pre><code>$ ./owe run work/first.owe refund T2
+refund(T2): waiting for CareLead
+
+$ ./owe inbox work/first.owe CareLead
+1. refund(T2): pay?
+   ticket = T2
+   order = {&quot;paid&quot;:80,&quot;ticket&quot;:&quot;T2&quot;}   (from Orders.find)
+   risk = low   (claimed by Fraud: nothing unusual)
+   offer = 80   (claimed by Support: the customer asked for all of it)
+   choices: 80 | 0</code></pre>
+<p>The inbox shows what is known about the case and the origin of each value. The care lead answers question 1 with 0, which refuses the refund:</p>
+<pre><code>$ ./owe answer work/first.owe CareLead 1 0
+refund(T2): done.</code></pre>
+<p>The case is done because the ticket is closed. The <code>why</code> command shows how it got there:</p>
+<pre><code>$ ./owe why work/first.owe &quot;refund(T2)&quot;
+refund(T2)
+   order = {&quot;paid&quot;:80,&quot;ticket&quot;:&quot;T2&quot;}, from Orders.find
+   risk ? low, claimed by Fraud, whose owner is CareLead
+   offer ? 80, claimed by Support, whose owner is CareLead
+   pay ! 0, decided by CareLead when asked
+   &gt; Till.refund(T2, 0)
+   done</code></pre>
+<p>This record is kept in <code>work/first.log</code>.</p>
+<h3 id="when-a-program-is-wrong">When a program is wrong</h3>
+<p>Change the last line to <code>&gt; Till.refund(ticket, amount: offer)</code>, so that the agent’s amount is paid directly, and check the program again:</p>
+<pre><code>first.owe, line 21: Till.refund would act on offer, which is only what Support claims. Someone has to decide first</code></pre>
+<p>A program with an error doesn’t run.</p>
+<h2 id="3-writing-your-own-program">3. Writing your own program</h2>
+<p>Begin with the work and the people, and leave the agents until later. These questions lead to the parts of a program in the order you need them:</p>
+<div class="scroll"><table><thead><tr><th>Question</th><th>Where the answer goes</th></tr></thead><tbody><tr><td>What is owed, and to whom?</td><td><code>owe</code>, <code>to:</code></td></tr><tr><td>What identifies one case?</td><td><code>input:</code></td></tr><tr><td>Who is accountable, and by when?</td><td><code>owner:</code>, <code>due:</code></td></tr><tr><td>How can a system confirm that it was done?</td><td><code>done:</code></td></tr><tr><td>Who takes over if it isn’t?</td><td><code>escalate:</code></td></tr><tr><td>What will be done at the end?</td><td>effects, <code>&gt;</code></td></tr><tr><td>Who decides that, and between which choices?</td><td>decisions, <code>!</code> with <code>decides</code></td></tr><tr><td>What does that authority need to see?</td><td>reads, <code>=</code></td></tr><tr><td>Where would an agent’s view help?</td><td>claims, <code>?</code></td></tr><tr><td>What can be done without asking anyone?</td><td>decisions, <code>!</code> with <code>allows</code></td></tr></tbody></table></div>
+<p>The rest of this section answers them for expense claims. The demo has three claims to try, C1 to C3.</p>
+<p><strong>Start with the terms, one decision and the effects.</strong> An employee is owed a settled expense claim within five days, and finance owns it. For now one authority decides everything.</p>
+<pre><code>party Employee
+authority Finance, Head
+system Expenses
+
+owe reimbursement
+    to: Employee
+    input: claim
+    owner: Finance
+    due: 5d
+    done: Expenses.is_settled(claim)
+    escalate: Head
+
+    form = Expenses.find(claim)
+    ok   ! Head decides &quot;yes&quot; | &quot;no&quot;
+    &gt; Expenses.pay(claim)
+        if ok is &quot;yes&quot;
+    &gt; Expenses.refuse(claim)
+        if ok is &quot;no&quot;</code></pre>
+<p>This is already a complete program. Each effect has a condition, which is called a guard, so only one of them runs.</p>
+<p><strong>Send the question to the right person.</strong> The employee’s manager should decide, and the personnel system knows who that is. Declare an authority called <code>Manager</code>, and read the name as someone who holds it:</p>
+<pre><code>    boss = Hr.manager(form.employee) as Manager
+    ok   ! boss decides &quot;yes&quot; | &quot;no&quot;
+             if boss is not form.employee
+         ! Head decides &quot;yes&quot; | &quot;no&quot;</code></pre>
+<p>The lines of a decision are tried from the top. The manager is asked unless the claim is the manager’s own, and then the question goes to the head of department.</p>
+<p><strong>Add an agent and a limit.</strong> An agent checks the form against the policy. Audit allows small claims that comply with it in advance, up to 30 times a day. The finished program is:</p>
+<pre><code>party Employee
+authority Manager, Finance, Audit, Head
+agent Checker
+    owner: Finance
+system Hr, Expenses
+
+owe reimbursement
+    to: Employee
+    input: claim
+    owner: Finance
+    due: 5d
+    done: Expenses.is_settled(claim)
+    escalate: Head
+
+    form = Expenses.find(claim)
+    boss = Hr.manager(form.employee) as Manager
+    fits ? Checker.check(form) as &quot;yes&quot; | &quot;no&quot; | &quot;unsure&quot;
+    ok   ! Audit allows &quot;yes&quot;
+             if form.total &lt;= 75
+             and fits is &quot;yes&quot;
+             max 30 times/day
+         ! boss decides &quot;yes&quot; | &quot;no&quot;
+             if boss is not form.employee
+         ! Head decides &quot;yes&quot; | &quot;no&quot;
+    &gt; Expenses.pay(claim)
+        if ok is &quot;yes&quot;
+    &gt; Expenses.refuse(claim)
+        if ok is &quot;no&quot;</code></pre>
+<p>The demo has already put this program at <code>work/expense.owe</code>. Run the three claims. C1 is for 40, so audit’s limit covers it. C2 is for 400 and goes to the employee’s manager, Raj. C3 is Raj’s own claim, so it goes to the head of department.</p>
+<pre><code>$ ./owe run work/expense.owe reimbursement C1
+reimbursement(C1): done.
+$ ./owe run work/expense.owe reimbursement C2
+reimbursement(C2): waiting for raj
+$ ./owe run work/expense.owe reimbursement C3
+reimbursement(C3): waiting for Head</code></pre>
+<h2 id="4-the-language">4. The language</h2>
+<p>Owe has one form for each idea. The checker refuses any other form, and its message shows the right one. These rules hold everywhere in a program:</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Example</th></tr></thead><tbody><tr><td>A line that is indented belongs to the line above it.</td><td>the terms and steps of a commitment, or the tests of a decision</td></tr><tr><td>Each term, each test and each limit has a line of its own.</td><td><code>due: 2d</code>, <code>if risk is &quot;low&quot;</code></td></tr><tr><td>A colon follows a label.</td><td><code>owner: Manager</code>, <code>amount: pay</code></td></tr><tr><td>A test begins with the value it is about.</td><td><code>offer &lt;= 20</code>, and never <code>20 &gt;= offer</code></td></tr><tr><td><code>..</code> is a range that includes both ends. The ends are numbers or names.</td><td><code>0..20</code>, <code>0..paid</code></td></tr><tr><td><code>as</code> gives the type of an answer.</td><td><code>as text</code>, <code>as 0..paid</code></td></tr><tr><td><code>max</code> is a limit for a day. With <code>times</code> it counts. Without it, it adds up values.</td><td><code>max 20 times/day</code>, <code>max 200/day</code></td></tr><tr><td>A word in quotes stands for itself. A word without quotes is a name, and it has to be known.</td><td><code>risk is &quot;low&quot;</code></td></tr></tbody></table></div>
+<p>Spacing within a line has no meaning, and the <code>tidy</code> command sets the standard spacing. Two texts that differ only in spacing or comments are the same program.</p>
+<p>Execution is deterministic. Given the same answers from systems, agents and authorities at the same times, a case takes the same steps in the same order, and all of those answers are in the log.</p>
+<h3 id="41-who-takes-part">4.1 Who takes part</h3>
+<div class="scroll"><table><thead><tr><th>Declaration</th><th>What it declares</th></tr></thead><tbody><tr><td><code>party Customer</code></td><td>someone who is owed something, and decides nothing</td></tr><tr><td><code>authority CareLead</code></td><td>a role that decides and is accountable, held by a named person and never by an agent</td></tr><tr><td><code>agent Support</code></td><td>an AI model or agent, with the authority that owns it on the line below</td></tr><tr><td><code>system Till</code></td><td>ordinary software</td></tr></tbody></table></div>
+<p>Several names can share a line, separated by commas.</p>
+<p><strong>Authorities.</strong> A program names authorities, never individuals. Who holds each authority is written in <code>connect.json</code>, so a program doesn’t change when someone leaves. An authority that a program names directly must have one holder, and different authorities in the same commitment must be held by different people. An authority with several holders, such as <code>Manager</code>, is used as a type, and a read says which holder is meant.</p>
+<p>An authority can require attributes of the person who decides:</p>
+<pre><code>authority Approver
+    level: 3..5</code></pre>
+<p>The attributes are passed in with each decision, together with whoever verified them, such as an identity provider. Owe rejects a decision whose attributes are missing or outside their type, so the range above excludes anyone below level 3. The log records the attributes and who verified them. Owe doesn’t authenticate anyone itself. It relies on the caller for that.</p>
+<p><strong>Agents.</strong> <code>owner:</code> names the authority accountable for the agent. <code>may:</code> lists what the agent can use by itself, which is a read on a system or a commitment it is allowed to open:</p>
+<pre><code>agent ShopBot
+    owner: CareLead
+    may: Orders.find, refund</code></pre>
+<p>An agent acts by opening a commitment. If the case is within the limits an authority has set there, it is carried out at once. If it isn’t, the authority is asked. An agent can’t perform an effect in any other way.</p>
+<p>An agent that may open a commitment can open any number of cases, and each of them can require a decision.</p>
+<h3 id="42-steps">4.2 Steps</h3>
+<p>Steps run from top to bottom. The name on the left holds the result for later steps, and it can’t be changed once it has a value. This keeps an amount from being altered after someone approved it. An effect has no name.</p>
+<p><code>order.paid</code> means the field <code>paid</code> of <code>order</code>. A step calls something with <code>Name.action(values)</code>, where <code>Name</code> is an agent or a system.</p>
+<p>Each value is passed under a name. A value written by itself goes under its own name, which for <code>order.paid</code> is <code>paid</code>. To use another name, write it first with a colon, as in <code>amount: pay</code>. A number, a piece of text or a calculation has no name of its own and always needs one. A name with anything but letters, digits and _ in it goes in quotes, as in <code>&quot;order-id&quot;: ticket</code>.</p>
+<h3 id="43-the-six-terms">4.3 The six terms</h3>
+<div class="scroll"><table><thead><tr><th>Term</th><th>What it states</th></tr></thead><tbody><tr><td><code>to:</code></td><td>the party or authority the work is owed to</td></tr><tr><td><code>input:</code></td><td>the values a case is opened with</td></tr><tr><td><code>owner:</code></td><td>the authority accountable for the work</td></tr><tr><td><code>due:</code></td><td>how long the work may take, in days (<code>2d</code>), hours (<code>4h</code>) or minutes (<code>30m</code>), counted from when the case is opened</td></tr><tr><td><code>done:</code></td><td>a read that returns true when the work is done</td></tr><tr><td><code>escalate:</code></td><td>the authority that takes over</td></tr></tbody></table></div>
+<p>An agent saying that work is finished doesn’t show that it is, so <code>done:</code> can’t ask an agent. Sending a request doesn’t show that it worked, so <code>done:</code> asks the system again.</p>
+<p>A case escalates when the deadline passes or when an agent gives three answers that can’t be used. The authority that takes over is shown everything that happened and the state of each effect: sent, sent without confirmation, or not sent. They close the case with a note, and any further action is their decision.</p>
+<h3 id="44-cases-and-claimed-values">4.4 Cases and claimed values</h3>
+<p>The values after <code>input:</code> identify the case. Opening <code>refund</code> twice for the same ticket gives the same case, even after it is finished. When the same work is owed repeatedly, add a value that tells the cases apart, such as a month.</p>
+<p>A <code>?</code> marks a value as a claim by whoever opens the case:</p>
+<pre><code>    input: ticket, offer ?</code></pre>
+<p>An agent can then propose an amount, and the program treats it like any other claim. It isn’t part of what identifies the case, so asking again with a different offer doesn’t open a second refund.</p>
+<h3 id="45-types">4.5 Types</h3>
+<p>A type is written after <code>as</code>. Every claim needs one. On a read it is optional.</p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>Accepts</th></tr></thead><tbody><tr><td><code>&quot;low&quot; | &quot;high&quot;</code></td><td>one of these words</td></tr><tr><td><code>true | false</code></td><td>true or false</td></tr><tr><td><code>0..order.paid</code></td><td>a number in this range, including both ends</td></tr><tr><td><code>number</code></td><td>any number</td></tr><tr><td><code>text</code></td><td>any text</td></tr><tr><td><code>Manager</code></td><td>the name of someone who holds this authority</td></tr><tr><td><code>list of text</code></td><td>a list of any of the types above</td></tr></tbody></table></div>
+<p>To describe something with several fields, list them on the lines below:</p>
+<pre><code>    order = Orders.find(ticket) as
+        paid: number
+        vip: true | false</code></pre>
+<p>Values are checked when they arrive. If an agent’s answer doesn’t fit, it is refused and the agent is asked again. After three answers that don’t fit, the case escalates at once. The last refused answer is kept in the log.</p>
+<p>An agent that can’t be reached is treated differently, because the fault may pass. It is tried again after a minute, and then at longer intervals of up to about an hour, until the deadline.</p>
+<p>If a system’s answer doesn’t fit, the case waits and says why. Fields that aren’t listed are dropped.</p>
+<p>Giving a type to a read lets the checker find misspelled fields before the program runs, and limits what agents and people are shown.</p>
+<h3 id="46-decisions">4.6 Decisions</h3>
+<div class="scroll"><table><thead><tr><th>Written</th><th>Meaning</th></tr></thead><tbody><tr><td><code>RiskHead allows offer in 0..50</code></td><td>This is decided in advance. Nobody is asked while the range, the tests and the limits hold.</td></tr><tr><td><code>CareLead decides offer | 0</code></td><td>This authority is asked, and picks one of the choices.</td></tr></tbody></table></div>
+<p>A decision can have several lines. They are tried from the top, and the first one that applies is used. The last line must be a <code>decides</code> without a test, so that every case is decided by somebody.</p>
+<p>What an authority allows goes on the lines below it, tests first and then limits:</p>
+<pre><code>    pay ! Manager allows offer in 0..20
+            max 200/day
+        ! Manager decides offer | 0
+    ok  ! Audit allows &quot;yes&quot;
+            if form.total &lt;= 75
+            and fits is &quot;yes&quot;
+            max 30 times/day
+        ! Head decides &quot;yes&quot; | &quot;no&quot;</code></pre>
+<p><code>max 200/day</code> limits what the allowed values add up to, and <code>max 30 times/day</code> limits how often the line applies. A line can have both, with the total first. When a limit is used up, the next line decides, so in the end an authority is asked. A limit counts every case of the commitment together.</p>
+<p>A line with <code>allows</code> that lets a claimed value reach an effect has to say which values it accepts. <code>offer in 0..50</code> does this, and <code>offer is not 0</code> doesn’t. The value is compared with something no agent chose. Such a line also has to test a value read from a system, or carry a limit per day. Without either, an agent could use it without end.</p>
+<p>A choice can be a value, a word, a range or <code>text</code>. With a range the authority enters a number, and with <code>text</code> they write their own answer:</p>
+<pre><code>    call   ! Underwriter decides &quot;approve&quot; | &quot;decline&quot;
+    reason ! Underwriter decides draft | text
+    points ! Underwriter decides 0..25</code></pre>
+<p><code>&quot;approve&quot;</code> and <code>&quot;decline&quot;</code> are words, and <code>draft</code> is the value of an earlier step. A misspelled name can’t pass for a word, because the checker refuses a name it doesn’t know.</p>
+<p>Whoever decides can be an authority named in the program or a name read from a system with an authority as its type, as <code>boss</code> was in section 3.</p>
+<h3 id="47-tests">4.7 Tests</h3>
+<p>Tests are written on the lines below a decision or an effect. The first one starts with <code>if</code>, and each further one starts with <code>and</code> on a line of its own. All of them have to hold.</p>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Compares</th></tr></thead><tbody><tr><td><code>is</code>, <code>is not</code></td><td>two values of the same kind</td></tr><tr><td><code>&lt;=</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&gt;</code></td><td>two numbers</td></tr><tr><td><code>in 0..50</code></td><td>a number with a range</td></tr></tbody></table></div>
+<p>There is no <code>or</code>. In a decision, add another line. For an effect, write it again with the other test, and make sure both can’t hold at once:</p>
+<pre><code>    &gt; Bank.cancel(request)
+        if first is &quot;stop&quot;
+    &gt; Bank.cancel(request)
+        if first is &quot;send&quot;
+        and second is &quot;stop&quot;</code></pre>
+<h3 id="48-calculations">4.8 Calculations</h3>
+<p>A value can be calculated with <code>+</code>, <code>-</code> and <code>*</code>, and <code>sum of</code> adds up a list of numbers. Brackets group a calculation, and are written only where they change its result. <code>*</code> is done before <code>+</code> and <code>-</code>. There is no division, so every result is an exact decimal number, and <code>0.1 + 0.2</code> is <code>0.3</code>. To take 15 percent, multiply by <code>0.15</code>.</p>
+<p>A step can give a calculation a name:</p>
+<pre><code>    full  = Crm.price(deal) as number
+    cap   = full * 0.3
+    small = full * 0.1
+    cut   ? Quoter.discount(deal, full) as 0..cap
+    off   ! Director allows cut in 0..small
+              max 5000/day
+          ! Sales decides cut | 0
+    price = full - off
+    &gt; Billing.quote(deal, price)</code></pre>
+<p>A calculated value inherits its status from the values it is calculated from. <code>cap</code> and <code>small</code> come from a read, so they can limit a claim. <code>price</code> comes from a decision, so the effect may use it. A calculation with a claim in it is a claim, and it needs a decision like any other claim. Whoever is asked sees every calculated value beside the others.</p>
+<p>If a value turns out not to be a number, or a result has more digits than can be kept exactly, the case waits and says why.</p>
+<h3 id="49-lists">4.9 Lists</h3>
+<p><code>each</code> repeats the indented steps for every item in a list:</p>
+<pre><code>    clauses = Vault.clauses(contract)
+    each clause in clauses
+        change ? Reviewer.redline(clause) as text
+        call   ! Counsel decides change | clause | text
+        &gt; Vault.write(contract, clause, call)</code></pre>
+<p>Counsel is asked about each clause separately. Names given inside <code>each</code> can’t be used after it.</p>
+<h3 id="410-what-the-checker-enforces">4.10 What the checker enforces</h3>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>Reason</th></tr></thead><tbody><tr><td>Every effect uses a decision from the same commitment, in its values or its tests.</td><td>Nothing is done that nobody decided.</td></tr><tr><td>Anything looked up or calculated with a claim is treated as a claim.</td><td>An agent can’t turn a claim into a fact by having it looked up or used in a calculation.</td></tr><tr><td>An effect that sends a claim tests the decision, and the claim comes before that decision.</td><td>The claim was in view when it was decided, and it isn’t sent after a no.</td></tr><tr><td>Only an authority can decide, and an agent can’t choose which.</td><td>An agent can’t approve its own work.</td></tr><tr><td><code>decides</code> offers at least two choices.</td><td>Someone who can only say yes isn’t deciding.</td></tr><tr><td><code>allows</code> limits every claim it lets through. It also rests on something read from a system, or carries a limit per day.</td><td>An agent can’t widen its own limits, and can’t use them without end.</td></tr><tr><td>The last line of a decision has no test, and a line that would ask the same thing twice is refused.</td><td>No case is left undecided, and no line is without effect.</td></tr><tr><td>The owner differs from the party the work is owed to and from the authority it escalates to.</td><td>Nobody owes work to themselves or supervises themselves.</td></tr><tr><td>The same call isn’t used both as a read and as an effect.</td><td>A read changes nothing.</td></tr><tr><td>A word without quotes is a name that is known. A value isn’t passed under the name of another value.</td><td>The meaning of a line doesn’t depend on what is named elsewhere.</td></tr><tr><td>Every claim is used, or shown to an authority who is asked. Every decision and every calculation is used.</td><td>No agent is called, and nobody is asked, without a purpose.</td></tr></tbody></table></div>
+<h3 id="411-what-happens-when-a-program-runs">4.11 What happens when a program runs</h3>
+<ol><li><p>Every result is written to a log. If the program stops, it continues from the log and doesn’t repeat finished steps.</p></li><li><p>A case is carried out by the program it was opened with, which is kept in the log. If the program is edited, open cases keep to the earlier text and new cases use the new one.</p></li><li><p>While an authority is deciding, the case waits. Other cases carry on.</p></li><li><p>A question is asked once. If the authority passes to someone new, the open question goes to them.</p></li><li><p>Limits per day are counted from the log. The count holds when Owe is started again, and when several copies of it work on the same log.</p></li><li><p>Each effect is written to the log before it is sent, and again when the answer arrives. A repeat after a failure carries the same key, so the system can recognize it. A system that ignores the key could perform the effect twice.</p></li><li><p>After the last step, <code>done:</code> is tested until it holds or the deadline passes.</p></li><li><p>When the deadline passes, the case escalates and its steps stop. An effect that was sent without an answer is tried once more before that.</p></li><li><p>Every entry in the log includes a hash of the entry before it. If any entry has been changed, the log is refused.</p></li></ol>
+<h2 id="5-connecting-real-systems-agents-and-people">5. Connecting real systems, agents and people</h2>
+<p>The file <code>connect.json</code>, in the same folder as the program, says where everything is:</p>
+<pre><code>{
+  &quot;systems&quot;: {&quot;Orders&quot;: &quot;https://orders.example.com/mcp&quot;,
+              &quot;Till&quot;:   &quot;https://till.example.com/mcp&quot;},
+  &quot;keys&quot;:    {&quot;Till&quot;: &quot;TILL_KEY&quot;},
+  &quot;model&quot;:   {&quot;url&quot;: &quot;https://models.example.com/v1/chat/completions&quot;,
+              &quot;name&quot;: &quot;model-name&quot;, &quot;key_env&quot;: &quot;MODEL_KEY&quot;},
+  &quot;agents&quot;:  {&quot;Support&quot;: {&quot;knows&quot;: [&quot;refund_policy.md&quot;]},
+              &quot;Fraud&quot;:   {&quot;url&quot;: &quot;https://fraud.example.com/ask&quot;, &quot;speaks&quot;: &quot;agent&quot;}},
+  &quot;people&quot;:  {&quot;CareLead&quot;: &quot;priya&quot;, &quot;RiskHead&quot;: &quot;omar&quot;, &quot;Manager&quot;: [&quot;raj&quot;, &quot;eva&quot;]},
+  &quot;callers&quot;: {&quot;ShopBot&quot;: &quot;SHOPBOT_TOKEN&quot;}
+}</code></pre>
+<h3 id="systems">Systems</h3>
+<p>A system is an MCP server, and Owe is its client. Each read and each effect calls one tool. The names in the program are the names of the tool and of its arguments.</p>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Tool call</th></tr></thead><tbody><tr><td><code>order = Orders.find(ticket)</code></td><td><code>find</code> with the arguments <code>{&quot;ticket&quot;: &quot;T1&quot;}</code></td></tr><tr><td><code>&gt; Till.refund(ticket, amount: pay)</code></td><td><code>refund</code> with <code>{&quot;ticket&quot;: &quot;T1&quot;, &quot;amount&quot;: 30}</code>, and a key that stays the same if the call is repeated</td></tr></tbody></table></div>
+<p>A system that already has an MCP server needs nothing more. For one that doesn’t, put a small server in front of it.</p>
+<p><code>link</code> compares a program with the tools that are really there. It asks each system for its list of tools and calls none of them:</p>
+<pre><code>$ ./owe link work/first.owe
+ok: every call matches a tool of Orders, Till</code></pre>
+<p>If the last line of the program passed <code>pay</code> under its own name, <code>link</code> would report it:</p>
+<pre><code>first.owe, line 21: Till.refund takes no value called pay. It takes amount, ticket. Pass it under another name, such as amount: pay
+first.owe, line 21: Till.refund needs a value called amount, and the program doesn&#39;t pass one</code></pre>
+<p><code>link</code> also notes a read whose tool doesn’t declare that it only reads.</p>
+<p>Owe takes the structured result of a tool when there is one. Otherwise it takes the text, and reads it as JSON when it is JSON. A structured result with the single field <code>result</code> is taken as the value of that field. When a tool reports an error, the step waits and shows the reason.</p>
+<p><code>keys</code> names the environment variable that holds the access token for a system.</p>
+<p>An address on another computer must start with <code>https</code>. Owe doesn’t follow a redirect, and it refuses an answer larger than 1 MB.</p>
+<h3 id="agents-that-run-on-a-model">Agents that run on a model</h3>
+<p>An agent with no address of its own uses the model under <code>model</code>, which must accept the chat completions format with tools. Owe builds the request from the program: the name of the agent, the action, the values passed to it, and the type of the answer. <code>knows</code> adds files of guidance. <code>key_env</code> is the name of the environment variable that holds the model’s key.</p>
+<h3 id="agents-you-already-have">Agents you already have</h3>
+<p>An agent written elsewhere can work with Owe in two ways.</p>
+<p><strong>Owe asks your agent.</strong> This suits an agent that gives an opinion, such as a fraud checker. Give it an address and <code>&quot;speaks&quot;: &quot;agent&quot;</code>. Owe sends a POST request with <code>agent</code>, <code>task</code>, <code>input</code>, and <code>answer</code>, which describes the type it expects. The agent replies with <code>{&quot;value&quot;: ..., &quot;why&quot;: &quot;...&quot;}</code>, and the value is treated as a claim.</p>
+<p><strong>Your agent asks Owe.</strong> This suits an agent that takes actions, such as a customer service bot.</p>
+<ol><li><p>Declare the agent in the program, and list the commitments it may open after <code>may:</code>.</p></li><li><p>Under <code>callers</code>, name an environment variable that holds a secret token for it.</p></li><li><p>Start the server with <code>./owe serve work/first.owe</code>.</p></li><li><p>Add <code>http://127.0.0.1:8700/mcp</code> to your agent as an MCP server, with the token as a bearer token. Without MCP, send a POST request to <code>/call/refund</code>.</p></li><li><p>Remove the agent’s own tool for the action, and its key to that system.</p></li></ol>
+<p>The last step matters most. An agent that can still reach the payment system directly can go around the program.</p>
+<h3 id="people">People</h3>
+<p><code>inbox</code> and <code>answer</code> accept a person’s name or their authority. They don’t authenticate the user, so restrict access to them, or place an application in front that does.</p>
+<p><code>connect.json</code> says who holds each authority. One name can’t hold two authorities in a commitment:</p>
+<pre><code>kim is both Approver and Preparer in wire_transfer. Different authorities must be different people</code></pre>
+<p>The examples folder has a wire transfer, <code>wire.owe</code>, that requires two people. Its approver must have a level of 3 or more:</p>
+<pre><code>authority Preparer, Cfo
+authority Approver
+    level: 3..5</code></pre>
+<p>In the demo, Kim is the preparer and Eva is the approver. The attributes follow <code>--as</code>, and whoever verified them follows <code>--by</code>:</p>
+<pre><code>$ ./owe run work/wire.owe wire_transfer W1
+wire_transfer(W1): waiting for kim
+$ ./owe answer work/wire.owe kim 1 send
+wire_transfer(W1): waiting for eva
+$ ./owe answer work/wire.owe eva 1 send
+Approver has to show level. Add: --as &quot;level: ...&quot; --by WHO_VERIFIED_IT
+$ ./owe answer work/wire.owe eva 1 send --as &quot;level: 2&quot; --by okta
+the details for Approver don&#39;t fit. level: it must be a number from 3 to 5
+$ ./owe answer work/wire.owe eva 1 send --as &quot;level: 4&quot; --by okta
+wire_transfer(W1): done.</code></pre>
+<p>An application in front of Owe would pass the same attributes from the identity provider. The log keeps them with the decision:</p>
+<pre><code>$ ./owe why work/wire.owe
+wire_transfer(W1)
+   wire = {&quot;amount&quot;:1200,&quot;payee&quot;:&quot;acme&quot;}, from Bank.request
+   payee = {&quot;known&quot;:true,&quot;name&quot;:&quot;acme&quot;}, from Payees.find
+   alarm ? clear, claimed by Screener, whose owner is Approver
+   first ! send, decided by kim (Preparer) when asked
+   second ! send, decided by eva (Approver, level 4, verified by okta) when asked
+   &gt; Bank.send(W1)
+   done</code></pre>
+<p>Text from an agent can run over several lines. Every line after the first is shown behind a <code>|</code>, so that it can’t be mistaken for something Owe itself says.</p>
+<p>Deadlines are applied when Owe runs. The server does this continuously. Without it, run <code>./owe tick work/first.owe</code> regularly from a scheduler.</p>
+<h2 id="6-understanding-and-changing-a-program">6. Understanding and changing a program</h2>
+<p><code>who</code> lists every effect in a program, who can cause it and which agents can influence it. An effect that has a test is listed with it. It reads the program, so it covers every case that could occur:</p>
+<pre><code>$ ./owe who work/first.owe
+Till.refund, in refund
+   RiskHead allows offer in 0..50 if risk is &quot;low&quot;
+   CareLead decides
+   influenced by: Fraud, Support</code></pre>
+<p><code>whatif</code> runs past cases through a changed program and shows what would have been different. It sends nothing. Here the limit in <code>first.owe</code> has been raised from 50 to 100 in a copy called <code>new.owe</code>:</p>
+<pre><code>$ ./owe whatif work/first.owe work/new.owe
+2 past cases, 1 unchanged
+   refund(T2): Till.refund(T2, 80), by RiskHead in advance. Was Till.refund(T2, 0), by CareLead when asked
+questions to CareLead: 0, was 1
+nothing was sent</code></pre>
+<p>The care lead would have one question less, and a refund that she refused would have been paid. whatif doesn’t count limits per day, so it shows what the ranges and tests alone would decide.</p>
+<p>To put a change into use, save it in <code>first.owe</code>. It applies to cases opened from then on. A case that is already open keeps to the program it was opened with, so an answer someone has given can’t be used for something they weren’t asked about. <code>why</code> marks such a case with “follows an earlier version of the program”. Until those cases are finished, keep the systems, agents and authorities they use in <code>connect.json</code>.</p>
+<h2 id="7-more-examples">7. More examples</h2>
+<h3 id="paying-an-invoice">Paying an invoice</h3>
+<p>An agent reads a scanned invoice. An invoice of up to 500 that matches the order is paid without asking anyone, until such payments add up to 5,000 in a day. One above 50,000 goes to the chief financial officer.</p>
+<pre><code>party Supplier
+authority Payables, Controller, Cfo
+agent Reader
+    owner: Payables
+system Scans, Ledger, Bank
+
+owe payment
+    to: Supplier
+    input: scan
+    owner: Payables
+    due: 5d
+    done: Ledger.is_paid(scan)
+    escalate: Cfo
+
+    page  = Scans.open(scan)
+    order = Ledger.order_for(scan) as
+        supplier: text
+        lines: list of number
+    bill  ? Reader.read(page) as
+        supplier: text
+        amount: 0..1000000
+        lines: list of text
+    pay   ! Controller allows bill.amount in 0..500
+              if bill.amount is sum of order.lines
+              max 5000/day
+          ! Cfo decides bill.amount | 0
+              if bill.amount &gt; 50000
+          ! Payables decides bill.amount | 0
+    &gt; Bank.pay(order.supplier, amount: pay)
+        if pay is not 0
+    &gt; Ledger.reject(scan)
+        if pay is 0</code></pre>
+<p>An invoice matches when its amount is the sum of the lines of the order. The money goes to the supplier named on the order, which was read from the ledger. The checker would reject a program that paid <code>bill.supplier</code>, because what the controller allows never refers to it.</p>
+<h3 id="deciding-whether-an-ai-model-stays-in-use">Deciding whether an AI model stays in use</h3>
+<p>This program has no agent. The AI system is the subject of the decision. Its owner decides each month, and the head of risk allows a model that has drifted to be limited without asking.</p>
+<pre><code>authority Owner, Risk, Board
+system Models
+
+owe model_review
+    to: Risk
+    input: model, month
+    owner: Owner
+    due: 30d
+    done: Models.is_reviewed(model, month)
+    escalate: Board
+
+    report = Models.results(model, month)
+    call   ! Risk allows &quot;limit&quot;
+               if report.drift &gt; 0.1
+           ! Owner decides &quot;keep&quot; | &quot;limit&quot; | &quot;stop&quot;
+    &gt; Models.set(model, month, call)</code></pre>
+<p>The <code>examples</code> folder in the source has more, including contracts, loans, discounts, software releases and wire transfers.</p>
+<h2 id="8-reference">8. Reference</h2>
+<h3 id="commands">Commands</h3>
+<p>One program, <code>owe</code>, does everything. <code>go install github.com/swamichandra/owe/cmd/owe@latest</code> installs it, and <code>go build -o owe ./cmd/owe</code> builds it in the source folder. <code>check</code>, <code>tidy</code> and <code>who</code> need only the text of a program, and <code>try</code>, <code>whatif</code> and <code>link</code> send nothing.</p>
+<div class="scroll"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>new FILE</code></td><td>writes the first program of this manual to a file</td></tr><tr><td><code>check FILE</code></td><td>checks a program</td></tr><tr><td><code>try FILE [NAME] VALUE... [--late]</code></td><td>rehearses a case, with you answering for every agent, system and authority, one field at a time. NAME is the commitment, and can be left out when the program has only one. With <code>--late</code> the deadline has passed</td></tr><tr><td><code>tidy FILE</code></td><td>sets the spacing of a program to the standard layout, and changes nothing else</td></tr><tr><td><code>who FILE</code></td><td>lists the effects, who can cause them and which agents influence them</td></tr><tr><td><code>link FILE</code></td><td>compares a program with the tools its systems have</td></tr><tr><td><code>run FILE [NAME] VALUE...</code></td><td>opens a case and takes it as far as it can go</td></tr><tr><td><code>serve FILE [PORT]</code></td><td>lets agents written elsewhere open commitments</td></tr><tr><td><code>inbox FILE PERSON</code></td><td>shows what is waiting for someone</td></tr><tr><td><code>answer FILE PERSON N CHOICE [--as DETAILS --by WHO]</code></td><td>answers question N, or closes a case that escalated, with a note. DETAILS are the attributes the authority requires, and WHO is whoever verified them</td></tr><tr><td><code>tick FILE</code></td><td>continues every open case and applies deadlines</td></tr><tr><td><code>demo FOLDER</code></td><td>starts a pretend organization, and puts the programs of this manual in the folder</td></tr><tr><td><code>why FILE [CASE]</code></td><td>shows what happened and who decided it</td></tr><tr><td><code>verify LOG...</code></td><td>checks that every case in a log followed the program it was opened with</td></tr><tr><td><code>whatif FILE NEW [--fresh AGENT]</code></td><td>runs past cases through a changed program. <code>--fresh</code> asks that agent again</td></tr></tbody></table></div>
+<p>The verifier recomputes every step from the program and names each entry that deviates from it, for example <code>entry 8, refund(T1): Till.refund was sent with [&quot;T1&quot;,3000], and the program gives [&quot;T1&quot;,30]</code>.</p>
+<p>The checker and the verifier can also be built as programs of their own, for those who want to rely on less code: <code>go build -o owe-check ./cmd/owe-check</code> and <code>go build -o owe-verify ./cmd/owe-verify</code>. <code>owe-check FILE...</code> and <code>owe-check who FILE</code> do what <code>check</code> and <code>who</code> do, and <code>owe-verify LOG...</code> does what <code>verify</code> does. Neither contains the code that executes programs. All three programs share one parser and one checker, so a defect there would affect all of them.</p>
+<h3 id="grammar">Grammar</h3>
+<p>Blocks are indented with spaces, and <code>#</code> starts a comment. Each line below is a line of a program, and what is indented there is indented in a program. Square brackets mean optional, <code>...</code> means that the item or line before it can be repeated, and <code>&quot;|&quot;</code> is the character itself.</p>
+<pre><code>program     (party | authority | agent | system | commitment) ...
+
+party       party Name, ...
+
+authority   authority Name, ...
+                [word: type]                     an attribute required of whoever decides
+                ...
+
+agent       agent Name, ...
+                owner: Name
+                [may: use, ...]
+use         Name.word                            a read on a system
+            name                                 a commitment the agent may open
+
+system      system Name, ...
+
+commitment  owe name
+                to: Name
+                input: name [?], ...
+                owner: Name
+                due: TIME
+                done: call
+                escalate: Name
+                step ...
+
+step        name = call [as type]                read
+            name = value                         calculation: the value has a +, -, * or sum of
+            name ? call as type                  claim
+            name ! line                          decision
+                 [! line]
+                 ...
+            &gt; call                               effect
+                [tests]
+            each name in name[.word]...
+                step ...
+
+call        Name.word(passed, ...)
+passed      name[.word]...                       passed under its last word
+            label: value                         passed under the label
+label       word  or  TEXT
+
+line        who allows value [in range]          decided in advance
+                [tests]                          tests or a range are required
+                [max NUMBER/day]                 what the values add up to, above zero
+                [max COUNT times/day]            how often the line applies
+            who decides choice &quot;|&quot; ...           decided when asked
+                [tests]
+who         Name  or  name[.word]...
+choice      value  or  range  or  text
+
+tests       if test
+            [and test]
+            ...
+test        value is [not] value
+            value (&lt;= | &gt;= | &lt; | &gt;) value
+            value in range
+range       end..end
+end         name[.word]...  or  NUMBER  or  - NUMBER
+
+type        number
+            text
+            true &quot;|&quot; false
+            TEXT &quot;|&quot; TEXT ...                    the possible answers
+            Name                                 someone who holds this authority
+            range
+            list of type
+            word: type                           fields, one on each line below
+                ...
+
+value       term [(+ | -) term] ...
+term        part [* part] ...
+part        name[.word]...  or  NUMBER  or  - NUMBER  or  TEXT  or  true  or  false
+            sum of name[.word]...
+            ( value )                            the value has a +, - or *</code></pre>
+<div class="scroll"><table><thead><tr><th>Token</th><th>Form</th></tr></thead><tbody><tr><td><code>Name</code></td><td>a capital letter, followed by letters, digits or _</td></tr><tr><td><code>name</code></td><td>a small letter or _, followed by letters, digits or _</td></tr><tr><td><code>word</code></td><td>either of these. After a dot, and as a label, a reserved word is allowed too</td></tr><tr><td><code>NUMBER</code></td><td>digits without a zero in front, with an optional decimal part</td></tr><tr><td><code>COUNT</code></td><td>a whole number above zero</td></tr><tr><td><code>TIME</code></td><td>a whole number above zero followed by d, h or m, up to ten years</td></tr><tr><td><code>TEXT</code></td><td>anything in double quotes, on one line, without a space at either end. Nothing inside it has a special meaning</td></tr></tbody></table></div>
+<p>Every word the language uses is reserved and can’t be a name: <code>agent</code>, <code>allows</code>, <code>and</code>, <code>as</code>, <code>authority</code>, <code>day</code>, <code>decides</code>, <code>done</code>, <code>due</code>, <code>each</code>, <code>escalate</code>, <code>false</code>, <code>if</code>, <code>in</code>, <code>input</code>, <code>is</code>, <code>list</code>, <code>max</code>, <code>may</code>, <code>not</code>, <code>number</code>, <code>of</code>, <code>owe</code>, <code>owner</code>, <code>party</code>, <code>sum</code>, <code>system</code>, <code>text</code>, <code>times</code>, <code>to</code>, <code>true</code>.</p>
+<h3 id="terms">Terms</h3>
+<div class="scroll"><table><thead><tr><th>In Owe</th><th>In computer science</th></tr></thead><tbody><tr><td>commitment</td><td>a durable process with a contract. Research on multi-agent systems uses the same word for what one party, the debtor, owes another, the creditor.</td></tr><tr><td>name with a value</td><td>an immutable binding</td></tr><tr><td><code>done:</code></td><td>a postcondition</td></tr><tr><td>test on an effect or a decision</td><td>a guard</td></tr><tr><td>the rule that a claim needs a decision</td><td>taint tracking with endorsement by an authority</td></tr><tr><td>a limit per day</td><td>a quota on delegated authority</td></tr><tr><td>the attributes an authority requires</td><td>identity claims asserted by an identity provider</td></tr><tr><td>a calculation</td><td>exact decimal arithmetic</td></tr></tbody></table></div>
+<h2 id="9-what-owe-does-not-do">9. What Owe does not do</h2>
+<p>Owe can’t tell whether a system returns the truth, whether a person read what they were shown, or whether a decision was right. It records who decided, on what information.</p>
+<p>The language leaves these out:</p>
+<ul><li><p><strong>Division.</strong> A result has to be exact. A system calculates a rate or an average, and the program reads it.</p></li><li><p><strong>Functions, changing variables and open-ended loops.</strong> Every program finishes its steps or waits.</p></li><li><p><strong>Schedules.</strong> Something outside opens the monthly commitments.</p></li><li><p><strong>Steps that run at the same time.</strong> Commitments run side by side, and the steps of one don’t.</p></li><li><p><strong>Totals of what happens inside <code>each</code>.</strong> <code>sum of</code> adds up a list that was read or claimed.</p></li><li><p><strong>Fields inside fields.</strong> A list can’t hold items that have fields.</p></li><li><p><strong>A test against a list.</strong> “The supplier is on the approved list” can’t be written. A lookup made with a value an agent chose is a claim, so an authority decides.</p></li><li><p><strong>Either of two conditions.</strong> There is no <code>or</code>. Each alternative gets a line of its own in the decision.</p></li><li><p><strong>Authentication.</strong> Owe validates the attributes it receives about a person. Establishing who that person is belongs to an identity provider.</p></li><li><p><strong>Distributing questions.</strong> A question goes to the authority the program names.</p></li><li><p><strong>Work that follows an escalation.</strong> The authority that takes over decides it, outside the program.</p></li><li><p><strong>One commitment that uses another.</strong> Each stands by itself.</p></li><li><p><strong>One question for several people.</strong> Two people can each be asked, as in the wire transfer. A vote can’t be written.</p></li><li><p><strong>Withdrawing a case.</strong> Once opened, it is done, or it escalates at its deadline.</p></li></ul>
+<p>A few behaviors to plan for:</p>
+<ul><li><p>An agent that may open a commitment chooses which cases it opens, and how many.</p></li><li><p>A day, for every limit, is the calendar day in UTC, so it can begin in the middle of a working day.</p></li><li><p>T1 and t1 are different cases. Spaces around a value are ignored.</p></li><li><p>Whole numbers above about nine quadrillion have to be sent as text.</p></li><li><p>The log reveals an altered entry, and <code>owe-verify</code> reports a rewritten log that doesn’t follow its program. Neither reveals that the newest entries were removed, so keep copies in a place that those who run the program can’t change.</p></li></ul>
+
+</main>
+</body>
+</html>

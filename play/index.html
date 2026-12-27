@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<!--
+  The Owe playground: write, draw, check and debug a program in the browser. build.sh compiles the checker it runs.
+  Copyright 2026 Swami Chandrasekaran
+  SPDX-License-Identifier: Apache-2.0
+  Author: Swami Chandrasekaran
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owe playground</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
+<meta name="description" content="The Owe playground: write, draw, check and debug an Owe program in the browser. Nothing you type leaves the page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--ground:#FBF7F0;--card:#FFFFFF;--ink:#161514;--sub:#5C574F;--line:#E3DBCE;--orange:#F4511E;--deep:#C8390B;--green:#1C6540;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground) radial-gradient(#E6DED1 1px,transparent 1.5px) 0 0/24px 24px;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:28px 18px 56px}
+h2{font:700 22px/1.25 Outfit,Inter,sans-serif;margin:0 0 4px}
+p{margin:0 0 12px}
+.eyebrow{font:700 12px/16px Inter,sans-serif;letter-spacing:.14em;color:var(--sub);text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 2px 10px rgba(60,40,20,.06);min-width:0}
+.sub{color:var(--sub);font-size:14.5px}
+button{font:600 15px/1 Inter,sans-serif;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:11px 16px;min-height:44px;cursor:pointer}
+button.go{background:var(--deep);border-color:var(--deep);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1F6FEB;outline-offset:2px}
+.mark{display:inline-block;flex:none;width:24px;height:24px;border-radius:7px;font:700 15px/24px var(--mono);text-align:center}
+.m-read{background:#ECE7DE;color:#45413A}.m-claim{background:#FDE2D6;color:#A8300A}.m-decision{background:#161514;color:#fff}.m-effect{background:#DCEDE2;color:#1C6540}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header h1{font:900 clamp(34px,7vw,52px)/1.08 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:4px 0 12px}
+header h1 span{color:var(--orange);text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+header p{max-width:760px;font-size:16.5px;margin-bottom:18px}
+</style>
+<header>
+<div class="eyebrow">A policy language for AI agents</div>
+<h1>Owe <span>playground</span></h1>
+<p>A program is text, and the diagram is drawn from it. You can change either one. In Debug you carry out a case yourself, answering for every agent, system and authority, and see why each decision went the way it did. Nothing is sent.</p>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.right{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media (min-width:980px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}.left{position:sticky;top:12px}}
+.picks{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:8px 0 14px}
+.picks label{flex:1 1 220px;display:grid;gap:4px;font:600 13px/17px Inter,sans-serif}
+.picks select{font:600 16px/22px Inter,sans-serif;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.picks #new{border-color:var(--deep);color:var(--deep)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.small{padding:8px 13px;min-height:38px;font-size:14px}
+.code{font:400 13.5px/22px var(--mono);background:#FCFAF6;border:1px solid var(--line);border-radius:12px;margin:0;overflow:auto;max-height:min(560px,64vh);tab-size:4}
+pre.code{padding:12px 0;counter-reset:n}
+pre.code .l{display:block;padding:0 14px 0 0;white-space:pre;min-width:max-content;border-left:3px solid transparent}
+pre.code .l::before{counter-increment:n;content:counter(n);display:inline-block;width:34px;margin-right:12px;text-align:right;color:#8B857B;user-select:none}
+pre.code .l.step{cursor:pointer}
+pre.code .l.on{background:#F3ECDF;border-left-color:var(--orange)}
+pre.code .l.bad{background:#FDE2D6}
+:is(pre.code,.will) .k{font-weight:600}
+:is(pre.code,.will) .c{color:#6B665E}
+:is(pre.code,.will) .s{color:#1C6540}
+:is(pre.code,.will) .w{color:#1D4E89}
+.legend{margin:8px 2px 0;color:var(--sub);font-size:13px;line-height:19px}
+.legend b{color:var(--ink)}.legend i{font-style:normal;color:#1D4E89;font-weight:600}
+:is(pre.code,.will) .mk{font-weight:600;border-radius:5px;padding:0 4px}
+textarea.code{display:block;width:100%;height:440px;padding:12px 14px;color:var(--ink);resize:vertical;white-space:pre;overflow-wrap:normal}
+@media (pointer:coarse){textarea.code{font-size:16px;line-height:24px}}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.verdict.ok{background:#DCEDE2;color:#123F29}
+.verdict.no{background:#FDE2D6;color:#6E2208}
+.verdict.wait{background:#ECE7DE;color:#45413A}
+/* the form for a new program is a paragraph with blanks */
+.blank{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 14px;font-size:16px;line-height:44px}
+.blank p{margin:0 0 6px}
+.blank input,.blank select{font:500 16px/22px var(--mono);border:0;border-bottom:2px solid var(--orange);background:#FCFAF6;color:var(--ink);padding:5px 6px;border-radius:6px 6px 0 0;min-height:36px;max-width:100%}
+.blank .actions{line-height:1.4}
+</style>
+<div class="grid">
+<section class="card left" aria-labelledby="h-program">
+<h2 id="h-program">Program</h2>
+<div class="picks"><label for="picks"><span id="picks-label">Examples</span><select id="picks"></select></label><button id="new" type="button" aria-expanded="false">New program</button></div>
+<div id="fresh" hidden></div>
+<div class="bar"><span class="sub" id="filename">hello.owe</span><span class="tools"><button class="small" id="undo" type="button" disabled>Undo</button><button class="small" id="redo" type="button" disabled>Redo</button><button class="small" id="tidy" type="button" hidden>Tidy</button><button class="small" id="edit" type="button" aria-pressed="false">Edit text</button></span></div>
+<pre class="code" id="view" aria-label="The program" tabindex="0"></pre>
+<textarea class="code" id="src" hidden spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="The program, to edit"></textarea>
+<p class="legend"><b>Bold</b> words belong to the language. <i>Blue</i> names are who takes part. The other names are chosen by whoever writes the program, and each one first appears after input or to the left of a mark.</p>
+<div class="verdict wait" id="verdict" role="status" aria-live="polite">Loading the checker.</div>
+</section>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:42px;padding:10px 18px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline-offset:-4px}
+.cases{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.cases button{border-color:var(--line);font:600 14px/1 var(--mono);padding:9px 13px;min-height:38px}
+.cases button[aria-pressed=true]{border-color:var(--ink);background:#F3ECDF}
+.deal{margin:12px 0 14px;padding:10px 14px;border-radius:12px;background:#FCFAF6;border:1px solid var(--line);font-size:15px;line-height:23px}
+.deal code{font:500 13.5px var(--mono);overflow-wrap:anywhere}
+.deal button{display:inline-block;border:0;background:none;padding:4px 0;min-height:32px;font-size:14.5px;text-decoration:underline;color:var(--deep)}
+.lanes,.r{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lanes{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px;font-size:14px;line-height:18px}
+.lanes div{display:flex;gap:7px;align-items:center;padding-right:6px}
+.lanes b{display:block}
+.lanes small{color:var(--sub);font-size:12.5px;line-height:16px;display:block}
+.flow{position:relative}
+.flow svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.r{position:relative;padding:7px 0}
+.node{position:relative;z-index:1;margin-right:26px;text-align:left;border-radius:11px;border:1.5px solid #CFC6B6;background:#fff;padding:8px 9px;min-height:44px;font:400 13px/17px Inter,sans-serif;display:block;width:auto;min-width:0}
+.node .n{display:flex;gap:6px;align-items:center;font:600 13.5px/18px var(--mono);overflow-wrap:anywhere}
+.node .n .mark{width:20px;height:20px;border-radius:6px;font-size:13px;line-height:20px}
+.node .p{display:block;color:var(--sub);margin-top:3px;overflow-wrap:anywhere}
+.node .v{display:block;margin-top:5px;font:600 13px/17px var(--mono);border-radius:6px;padding:3px 6px;background:#ECE7DE;overflow-wrap:anywhere;max-height:57px;overflow:hidden}
+.node.claim{border-color:#F0A585}.node.decision{border-color:#161514}.node.effect{border-color:#8DBB9F;margin-right:0}
+.node.claim .v,.node.t-claim .v{background:#FDE2D6;color:#8A2807}.node.decision .v{background:#161514;color:#fff}.node.effect .v{background:#DCEDE2;color:#123F29}
+.node.t-claim{border-color:#F0A585}
+.node.on{outline:3px solid var(--orange);outline-offset:2px}
+.node.bad{border-color:#C8390B;background:#FFF3ED;outline:2px solid #C8390B}
+.node.faint{opacity:.5}
+.node.off{border-style:dashed}
+.node.off .v{background:none;color:var(--sub);font-family:Inter,sans-serif;font-weight:500;padding:0}
+.loop{background:#FAF4EA;border-radius:12px;box-shadow:0 0 0 1px var(--line);margin:4px 0}
+.turns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 9px;font-size:13px;color:var(--sub);position:relative;z-index:1}
+.turns button{min-height:34px;min-width:34px;padding:6px 10px;font-size:13px;border-color:var(--line)}
+.turns button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 6px;font-size:13px;line-height:20px;color:var(--sub)}
+.keys span{display:inline-flex;align-items:center;gap:7px}
+.keys i{width:22px;border-top:2px solid #8B857B}.keys .claim{border-color:#F4511E}.keys .decided{border-color:#161514}.keys .tested{border-top-style:dashed}
+.part{margin:16px 0 4px;font:700 15px/20px Outfit,Inter,sans-serif}
+.panel{position:relative;z-index:2;background:#fff;border:2px solid var(--orange);border-radius:14px;padding:13px;margin:6px 0 10px}
+.panel.no{border-color:#C8390B;background:#FFF3ED;color:#6E2208;font-size:15px}
+.panel h3{font:700 16px/22px Outfit,Inter,sans-serif;margin:0}
+.panel p{margin:4px 0 8px;font-size:14.5px;line-height:21px}
+.panel .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.x{border:0;background:none;min-height:40px;min-width:40px;padding:4px 8px;font-size:14px;text-decoration:underline;margin:-6px -6px 0 0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:8px 0}
+.fields label,.lab{display:grid;gap:4px;font:600 13px/17px Inter,sans-serif;align-content:start}
+.fields .wide{grid-column:1/-1}
+.panel input[type=text],.panel textarea,.panel select,.setup input[type=text]{font:400 16px/22px var(--mono);padding:8px 10px;border:1.5px solid #B9B1A3;border-radius:10px;background:#fff;color:var(--ink);min-height:44px;width:100%;min-width:0}
+.panel textarea{resize:vertical}
+.ans{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#FCFAF6}
+.test{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;margin:6px 0;align-items:center}
+@media (max-width:620px){.test{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 44px}.test input:first-child{grid-column:1/-1}.test select{font-size:15px;padding:8px 4px}}
+.test button{padding:0;min-width:44px;border-color:var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.will{font:400 13px/20px var(--mono);background:#FCFAF6;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:8px 0;white-space:pre;overflow-x:auto}
+.said{font-size:14.5px;line-height:21px;padding:8px 11px;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}
+.said.ok{background:#DCEDE2;color:#123F29}.said.no{background:#FDE2D6;color:#6E2208}
+.who4{font:700 12px/16px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#A8300A}
+.q{font:600 15px/23px var(--mono);margin:5px 0 2px;overflow-wrap:anywhere}
+.answer{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.answer input[type=text]{flex:1 1 150px;width:auto}
+.why{margin:8px 0;padding:0;list-style:none;font-size:14.5px;line-height:21px}
+.why>li{border-left:3px solid var(--line);padding:2px 0 2px 11px;margin:7px 0}
+.why>li.applies{border-left-color:var(--ink)}
+.why ul{margin:2px 0 0;padding:0;list-style:none}
+.why code{font:500 13.5px var(--mono)}
+.yes{color:#1C6540;font-weight:600}.nope{color:#A8300A;font-weight:600}
+.setup{display:grid;gap:10px;margin:0 0 12px}
+details{border:1px solid var(--line);border-radius:12px;padding:0 13px;margin:10px 0;background:#FCFAF6}
+summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:11px 0;min-height:44px}
+details[open]{padding-bottom:12px}
+.end{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.pill{font:700 13px/1 Inter,sans-serif;padding:7px 12px;border-radius:999px;background:#ECE7DE;color:#45413A}
+.pill.done,.pill.closed{background:#DCEDE2;color:#123F29}
+.pill.escalated{background:#FDE2D6;color:#6E2208}
+.trace{list-style:none;margin:6px 0 0;padding:0}
+.trace button{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:0;border-radius:8px;background:none;padding:6px 4px;font:400 14.5px/22px Inter,sans-serif;overflow-wrap:anywhere;min-height:36px}
+.trace button:hover{background:#F3ECDF}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-color:var(--line);font:500 14px/1 var(--mono);padding:9px 12px;min-height:40px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:#F3ECDF}
+#who .act{padding:10px 0;border-top:1px solid var(--line)}
+#who .act:first-child{border-top:0;padding-top:4px}
+#who .name{font:600 14.5px/22px var(--mono)}
+#who .when{color:var(--sub);font:400 14px/22px Inter,sans-serif}
+#who ul{margin:4px 0 0;padding:0;list-style:none;font-size:14.5px}
+#who li{padding-left:16px;position:relative}
+#who li::before{content:"";position:absolute;left:3px;top:10px;width:5px;height:5px;border-radius:50%;background:#A39E94}
+#who li.in{margin-left:16px;color:var(--sub)}
+#who li.agents::before{background:var(--orange)}
+#who li.people::before{background:var(--ink)}
+footer{margin-top:28px;color:var(--sub);font-size:14px;max-width:760px}
+footer a{color:var(--ink)}
+@media (max-width:620px){
+main{padding:20px 12px 48px}.card{padding:14px 12px}
+.node{margin-right:14px;padding:6px 5px;font-size:11.5px;line-height:15px;letter-spacing:-.01em}
+.node .n{font-size:12.5px;line-height:16px;gap:4px;flex-wrap:wrap}
+.node .n .mark{width:18px;height:18px;line-height:18px;font-size:12px}
+.node .v{font-size:12px;line-height:15px;padding:3px 4px}
+.node .tl{display:none}
+.lanes small{display:none}.lanes div{gap:5px;font-size:12.5px}.lanes .mark{width:18px;height:18px;line-height:18px;font-size:12px;border-radius:5px}
+pre.code{max-height:480px}
+}
+</style>
+<div class="right">
+<section class="card" aria-labelledby="h-pic">
+<div class="top">
+<h2 id="h-pic">Diagram</h2>
+<div class="seg" role="group" aria-label="What to do with the diagram"><button type="button" id="m-build">Build</button><button type="button" id="m-debug">Debug</button></div>
+</div>
+<div class="sub" id="hint" style="margin-top:6px"></div>
+<div class="cases" id="cases" role="group" aria-label="Commitments"></div>
+<div id="pic"></div>
+</section>
+
+<section class="card" aria-labelledby="h-who">
+<h2 id="h-who">Who can cause what</h2>
+<p class="sub">Read from the program alone, so it covers every case that could occur. It holds as long as the agents have no credentials of their own for these systems.</p>
+<div id="who"></div>
+</section>
+</div>
+</div>
+
+<footer>
+<p>This page runs the same checker and the same steps as the <code>owe</code> command, compiled for the browser. Nothing you type leaves the page. The manual is <a href="../manual.html">The Owe Language</a>, and the diagram <a href="../architecture.html">Where Owe fits</a> shows its place around an agent.</p>
+<p>Back to the <a href="../">Owe web page</a>. By Swami Chandrasekaran</p>
+</footer>
+</main>
+<datalist id="d-values"></datalist><datalist id="d-party"></datalist><datalist id="d-authority"></datalist><datalist id="d-agent"></datalist><datalist id="d-system"></datalist>
+
+<script src="wasm_exec.js"></script>
+<script src="examples.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k != null)); return e; };
+const btn = (text, cls, f) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = f; return b; };
+const examples = window.OWE_EXAMPLES || [];
+const state = {
+  src: examples[0] ? examples[0].src : '', file: examples[0] ? examples[0].file : 'program.owe', editing: false,
+  mode: 'build', view: '',      // the commitment that is shown
+  sel: null,                    // the line of the step that is open, or 'case'
+  draft: null,                  // what is being changed in a form: { change, title }
+  party: '', undo: [], redo: [],
+  turn: {},                     // which item of an each is shown
+};
+let ready = false, result = null, picture = null, timer = 0;
+const MARK = { read: '=', calc: '=', each: '=', claim: '?', decision: '!', effect: '>' };
+const MCLASS = { '=': 'm-read', '?': 'm-claim', '!': 'm-decision', '>': 'm-effect' };
+const mark = m => el('span', 'mark ' + MCLASS[m], m);
+
+// ---- the program, shown with its marks ----
+function paint(line) {
+  const out = document.createDocumentFragment();
+  const push = (cls, t) => { if (t) out.append(cls ? el('span', cls, t) : document.createTextNode(t)); };
+  let code = line, comment = '';
+  for (let i = 0, q = false; i < line.length; i++) {
+    if (line[i] === '"') q = !q;
+    if (line[i] === '#' && !q) { code = line.slice(0, i); comment = line.slice(i); break; }
+  }
+  const step = code.match(/^(\s*(?:[a-z_][A-Za-z0-9_]*\s*)?)([=?!>])(\s.*)$/);
+  if (step) {
+    push('', step[1]);
+    push('mk ' + { '=': 'm-read', '?': 'm-claim', '!': 'm-decision', '>': 'm-effect' }[step[2]], step[2]);
+    words(step[3], push);
+  } else {
+    const k = code.match(/^(\s*)(to|input|owner|due|done|escalate|may)(?=:)/) || code.match(/^(\s*)(party|authority|agent|system|owe|each|max|if|and)\b/);
+    if (k) { push('', k[1]); push('k', k[2]); }
+    words(k ? code.slice(k[0].length) : code, push);
+  }
+  push('c', comment);
+  return out;
+}
+function words(t, push) { // the words of the language, who takes part, text in quotes, and everything else
+  let was = 0;
+  t.replace(/"[^"]*"|[A-Za-z_][A-Za-z0-9_]*/g, (w, i) => {
+    push('', t.slice(was, i)); was = i + w.length;
+    const tool = t[i - 1] === '.' && t[i - 2] !== '.', label = t[was] === ':';
+    push(w[0] === '"' ? 's' : tool || label ? '' : /^[A-Z]/.test(w) ? 'w' : /^(allows|decides|as|is|not|in|sum|of|list|text|number|times|day|true|false)$/.test(w) ? 'k' : '', w);
+  });
+  push('', t.slice(was));
+}
+
+function allSteps(c) { const out = []; const walk = S => S.forEach(s => { out.push(s); walk(s.body); }); walk(c.steps); return out; }
+function stepAt(n) { // the innermost step that a line of the text belongs to
+  let hit = null;
+  if (picture) picture.cases.forEach(c => allSteps(c).forEach(s => { if (n >= s.line && n < s.end) hit = { c, s }; }));
+  return hit;
+}
+function shownCase() { return picture && (picture.cases.find(c => c.name === state.view) || picture.cases[0]); }
+function show() {
+  const view = $('view'), top = view.scrollTop, left = view.scrollLeft;
+  view.textContent = '';
+  const bad = result && !result.ok ? result.line : 0;
+  let on = null;
+  if (state.mode === 'debug' && dbg.out && dbg.out.ask && state.sel == null) on = stepAt(dbg.out.ask.line) || { s: { line: dbg.out.ask.line, end: dbg.out.ask.line + 1 } };
+  else if (typeof state.sel === 'number') on = stepAt(state.sel);
+  if (on) on = on.s;
+  state.src.replace(/\n$/, '').split('\n').forEach((line, i) => {
+    const n = i + 1, l = el('span', 'l' + (n === bad ? ' bad' : '') + (on && n >= on.line && n < on.end ? ' on' : '') + (stepAt(n) ? ' step' : ''));
+    l.dataset.n = n;
+    l.append(paint(line), '\n');
+    view.append(l);
+  });
+  view.scrollTop = top; view.scrollLeft = left;
+  const lit = view.querySelector('.l.on, .l.bad');
+  if (lit) { const y = lit.offsetTop - view.offsetTop; if (y < view.scrollTop || y > view.scrollTop + view.clientHeight - 60) view.scrollTop = Math.max(0, y - 80); }
+  $('filename').textContent = state.file;
+  $('src').hidden = !state.editing;
+  view.hidden = state.editing;
+  $('edit').textContent = state.editing ? 'Done' : 'Edit text';
+  $('edit').setAttribute('aria-pressed', state.editing);
+  $('tidy').hidden = !result || !result.picture || result.tidy !== false;
+  $('undo').disabled = !state.undo.length; $('redo').disabled = !state.redo.length;
+  const same = examples.find(e => e.file === state.file && e.src === state.src);
+  $('picks').value = same ? same.file : '';
+}
+
+// ---- the checker ----
+function check() {
+  if (!ready) return;
+  result = JSON.parse(owe.check(state.src));
+  if (result.picture) picture = result.picture;
+  const v = $('verdict');
+  v.textContent = '';
+  if (result.ok) {
+    v.className = 'verdict ok';
+    v.append(el('b', '', 'Accepted.'), ' The checker found nothing wrong with ' + picture.cases.map(c => c.name).join(', ') + '.');
+    if (!result.tidy) v.append(' Its spacing isn\'t the standard one. Tidy sets it.');
+  } else {
+    v.className = 'verdict no';
+    v.append(el('b', '', result.line ? 'Line ' + result.line + '.' : 'Not accepted.'), ' ' + result.message);
+  }
+  if (picture && !picture.cases.some(c => c.name === state.view)) state.view = picture.cases[0] ? picture.cases[0].name : '';
+  who();
+  if (state.mode === 'debug') run(); else draw();
+  save();
+}
+function who() {
+  const box = $('who');
+  box.textContent = '';
+  if (!result.ok) return box.append(el('p', 'sub', 'The program has to be accepted first.'));
+  if (!result.who.trim()) return box.append(el('p', 'sub', 'This program performs no effect.'));
+  let list = null;
+  result.who.split('\n').filter(Boolean).forEach(line => {
+    if (!line.startsWith(' ')) {
+      const act = el('div', 'act'), at = line.indexOf(', in ');
+      if (at < 0) { act.append(el('div', 'when', line)); box.append(act); list = null; return; }
+      const name = el('div', 'name');
+      name.append(el('span', 'mark m-effect', '>'), ' ' + line.slice(0, at) + ' ');
+      name.append(el('span', 'when', line.slice(at + 2)));
+      list = el('ul');
+      act.append(name, list);
+      box.append(act);
+    } else if (list) {
+      const t = line.trim();
+      list.append(el('li', line.startsWith('      ') ? 'in' : t.startsWith('influenced by') ? 'agents' : 'people', t));
+    }
+  });
+  box.append(el('p', 'sub', 'A program names authorities. The person who holds each one is set where the program runs, so that has to be checked there.'));
+}
+
+
+
+// ---- changes to the text, with undo ----
+function put(src, keep) {
+  if (src === state.src) return;
+  state.undo.push([state.src, state.file]); if (state.undo.length > 200) state.undo.shift();
+  state.redo = [];
+  state.src = src; $('src').value = src;
+  if (!keep) { state.draft = null; state.party = ''; }
+}
+function step(from, to) {
+  if (!from.length) return;
+  to.push([state.src, state.file]);
+  const was = state.file;
+  [state.src, state.file] = from.pop(); $('src').value = state.src;
+  if (was !== state.file) { state.view = ''; dbg.values = {}; dbg.before = {}; dbg.name = ''; reset(); }
+  state.draft = null; state.sel = null; state.party = '';
+  check();
+}
+
+// ---- the diagram ----
+const LANES = [['=', 'Read', 'facts from systems'], ['?', 'Claim', 'what agents say'], ['!', 'Decision', 'what an authority decides'], ['>', 'Effect', 'changes to systems']];
+function draw() {
+  const box = $('pic');
+  box.textContent = '';
+  $('m-build').setAttribute('aria-pressed', state.mode === 'build');
+  $('m-debug').setAttribute('aria-pressed', state.mode === 'debug');
+  $('hint').textContent = state.mode === 'build' ? 'Tap a step to change it. Every change is written into the program.' : 'You answer each question. Tap a step to see why it went that way, or to change an answer.';
+  const cs = $('cases');
+  cs.textContent = '';
+  cs.hidden = !picture || picture.cases.length < 2;
+  const c = shownCase();
+  if (!c) { box.append(el('p', 'sub', result ? 'There is nothing to draw until the program can be read.' : '')); show(); return; }
+  if (!cs.hidden) picture.cases.forEach(x => {
+    const b = btn(x.name, '', () => { state.view = x.name; state.sel = null; state.draft = null; dbg.look = true; draw(); });
+    b.setAttribute('aria-pressed', x === c); cs.append(b);
+  });
+  if (result && !result.picture) box.append(el('p', 'verdict wait', 'This is the last version of the program that could be read. The text has a mistake on line ' + result.line + '.'));
+  lists(c);
+  box.append(deal(c));
+  if (state.mode === 'debug') box.append(setup(c));
+  if (state.mode === 'debug' && !(result && result.ok)) { box.append(el('p', 'verdict no', 'A case can run once the checker accepts the program.')); show(); return; }
+  const lanes = el('div', 'lanes');
+  LANES.forEach(([m, a, b]) => lanes.append(el('div', '', mark(m), el('span', '', el('b', '', a), el('small', '', b)))));
+  box.append(lanes);
+  const main = flow(c, c.steps, '');
+  box.append(main);
+  const key = (cls, t) => el('span', '', el('i', cls), t);
+  box.append(el('div', 'keys', key('fact', 'a fact'), key('claim', 'only what an agent says'), key('decided', 'decided'), key('tested', 'used in a test')));
+  if (state.mode === 'debug') box.append(...ending(c)); else box.append(parties(c));
+  show();
+  requestAnimationFrame(wireAll);
+}
+function deal(c) {
+  const d = el('div', 'deal'), code = t => el('code', '', t);
+  const due = c.due.replace(/^(\d+)([dhm])$/, (_, n, u) => n + ' ' + { d: 'day', h: 'hour', m: 'minute' }[u] + (n === '1' ? '' : 's'));
+  d.append(code(c.name + '(' + c.params.map(p => p.name + (p.claimed ? ' ?' : '')).join(', ') + ')'), ' is owed to ', el('b', '', c.to), ' within ' + due + '. ', el('b', '', c.owner), ' owns it. It is done when ');
+  d.append(code(c.done), ' is true, and if that takes too long it escalates to ', el('b', '', c.escalate), '. ');
+  if (state.mode === 'build') {
+    if (state.sel === 'case') return el('div', '', d, panel(c));
+    d.append(btn('Change this', '', () => { state.sel = 'case'; state.party = ''; state.draft = { change: { do: 'case', line: c.line, case: copy({ ...c, steps: [] }) } }; draw(); }));
+  }
+  return d;
+}
+const copy = x => JSON.parse(JSON.stringify(x));
+function lists(c) {
+  const names = new Set(c.params.map(p => p.name));
+  allSteps(c).forEach(s => { if (s.name) names.add(s.name); });
+  (state.src.match(/\b[a-z_]\w*(?:\.\w+)+(?!\()/g) || []).forEach(p => { if (names.has(p.split('.')[0])) names.add(p); });
+  const fill = (id, L) => { $(id).textContent = ''; [...L].forEach(v => $(id).append(new Option(v, v))); };
+  fill('d-values', names);
+  ['party', 'authority', 'agent', 'system'].forEach(k => fill('d-' + k, picture.parties.filter(p => p.kind === k || k === 'party' && p.kind === 'authority').map(p => p.name)));
+}
+
+// One commitment's steps, each in the lane of its kind. The lines between them are drawn once the cards have their places.
+function flow(c, S, pre) {
+  const f = el('div', 'flow');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  f.append(svg);
+  f.nodes = [];
+  const at = seenAt(c);
+  const place = (S, into, pre, scope) => {
+    S.forEach(s => {
+      const row = el('div', 'r'), lane = 'read calc each'.includes(s.kind) ? 0 : ['claim', 'decision', 'effect'].indexOf(s.kind) + 1;
+      let mine = into;
+      const seen = state.mode === 'debug' ? at(pre + s.key) : null;
+      const node = card(c, s, seen, pre);
+      node.style.gridColumn = lane + 1;
+      row.append(node);
+      if (s.kind === 'each') { mine = el('div', 'loop'); into.append(mine); }
+      mine.append(row);
+      const me = { s, node, lane, scope, seen };
+      f.nodes.push(me);
+      if (open(s, pre)) mine.append(panel(c, s, seen, pre));
+      else if (state.mode === 'build' && result && !result.ok && result.line >= s.line && result.line < s.end && !(s.body.length && result.line > s.line)) mine.append(el('div', 'panel no', result.message + '.'));
+      if (state.draft && state.draft.after === s.line) mine.append(panel(c));
+      if (s.kind === 'each') {
+        const inner = { up: scope, names: { [s.name]: me } };
+        let next = pre + s.name + '[?].';
+        if (state.mode === 'debug') {
+          const n = turns(c, pre + s.name), k = Math.min(state.turn[pre + s.name] ?? Infinity, n - 1);
+          if (n > 0) {
+            next = pre + s.name + '[' + k + '].';
+            const t = el('div', 'turns', 'Item ');
+            for (let i = 0; i < n; i++) { const b = btn(String(i + 1), '', () => { state.turn[pre + s.name] = i; state.sel = null; dbg.look = true; draw(); }); b.setAttribute('aria-pressed', i === k); t.append(b); }
+            mine.append(t);
+          }
+        }
+        place(s.body, mine, next, inner);
+      } else if (s.name) scope.names[s.name] = me;
+    });
+  };
+  const top = { up: null, names: {} };
+  c.params.forEach(p => { if (p.claimed && !pre) { // a value the opener claims is drawn as a claim
+    const row = el('div', 'r'), node = el('div', 'node claim', el('span', 'n', mark('?'), p.name), el('span', 'p', 'from the opener'));
+    if (state.mode === 'debug' && dbg.out && !dbg.out.error) node.append(el('span', 'v', valueOf(c, p.name)));
+    node.style.gridColumn = 2; row.append(node); f.append(row);
+    const me = { s: { name: p.name, wires: [], trust: 'claim' }, node, lane: 1, scope: top };
+    f.nodes.push(me); top.names[p.name] = me;
+  } });
+  place(S, f, pre, top);
+  if (state.mode === 'debug' && !pre) { // the test of the whole commitment is a read too
+    const e = at('done'), a = dbg.out && dbg.out.ask;
+    const asking = a && a.step === 'done' && a.case === c.name;
+    const row = el('div', 'r');
+    const node = btn('', 'node' + (asking ? ' on' : e ? '' : ' faint'), () => { state.sel = state.sel === 'done' ? null : 'done'; draw(); });
+    node.append(el('span', 'n', mark('='), 'done'), el('span', 'p', c.done.split('.')[0]));
+    if (e) node.append(el('span', 'v', 'true'));
+    node.style.gridColumn = 1; row.append(node); f.append(row);
+    if (asking && state.sel == null) f.append(question(a));
+    else if (state.sel === 'done' && e) f.append(past(c, null, e));
+  }
+  return f;
+}
+function card(c, s, seen, pre) {
+  const m = MARK[s.kind], n = btn('', 'node ' + s.kind + (s.trust === 'claim' ? ' t-claim' : ''), () => choose(c, s));
+  n.append(el('span', 'n', mark(m), s.kind === 'effect' ? s.tool : s.name));
+  if (s.kind === 'decision') s.answers.forEach(a => n.append(el('span', 'p', a.who + (a.allow ? ' allows' : ' decides'))));
+  else {
+    const p = el('span', 'p', s.kind === 'calc' ? s.value : s.kind === 'each' ? 'each, in ' + s.value : s.party);
+    if (s.kind === 'read' || s.kind === 'claim') p.append(el('span', 'tl', '.', el('wbr'), s.tool));
+    n.append(p);
+    if (s.kind === 'claim' && s.type && !s.type.includes('\n')) n.append(el('span', 'p tl', s.type));
+    if (s.tests.length) n.append(el('span', 'p', s.tests.map((t, i) => (i ? 'and ' : 'if ') + t.left + ' ' + t.op + ' ' + t.right).join(' ')));
+  }
+  if (state.mode === 'build') {
+    if (result && !result.ok && result.line >= s.line && result.line < s.end && !(s.body.length && result.line > s.line)) n.classList.add('bad');
+  } else {
+    const a = dbg.out && dbg.out.ask, asking = a && a.case === c.name && a.step === pre + s.key;
+    if (asking) n.classList.add('on');
+    else if (s.kind === 'each') { if (!turns(c, pre + s.name)) n.classList.add('faint'); }
+    else if (!seen) n.classList.add('faint');
+    if (seen) {
+      if (seen.kind === 'skip') { n.classList.add('off'); n.append(el('span', 'v', 'not sent')); }
+      else if (seen.kind === 'refused') n.append(el('span', 'v', 'refused'));
+      else n.append(el('span', 'v', seen.kind === 'did' ? inside(seen.call) : plainly(seen.value)));
+    }
+  }
+  if (state.sel === s.line) n.classList.add('on');
+  n.setAttribute('aria-expanded', state.sel === s.line);
+  return n;
+}
+const inside = call => call.slice(call.indexOf('(') + 1, -1);
+function plainly(v) { // a record is shown as its fields
+  if (/^\{/.test(v)) try { return Object.entries(JSON.parse(v)).map(([k, x]) => k + ' ' + (typeof x === 'string' ? x : Array.isArray(x) ? '(' + plainly(JSON.stringify(x)) + ')' : JSON.stringify(x))).join(', '); } catch (e) {}
+  if (/^\[/.test(v)) try { return JSON.parse(v).map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(', '); } catch (e) {}
+  return v;
+}
+function open(s, pre) {
+  if (state.mode === 'build') return state.sel === s.line && state.draft && !state.draft.after;
+  const a = dbg.out && dbg.out.ask;
+  return state.sel === s.line || state.sel == null && a && a.case === state.view && a.step === pre + s.key;
+}
+function choose(c, s) {
+  state.party = '';
+  if (state.sel === s.line) { state.sel = null; state.draft = null; }
+  else { state.sel = s.line; state.draft = state.mode === 'build' ? { change: { do: 'set', line: s.line, step: copy({ ...s, body: [], wires: [] }) } } : null; }
+  draw();
+}
+
+// The lines: out of the right side of a card, down beside its lane, and into every step that uses the value.
+const COLOR = { fact: '#8B857B', claim: '#F4511E', decided: '#161514' };
+function wireAll() { document.querySelectorAll('#pic .flow').forEach(wire); }
+function wire(f) {
+  const svg = f.querySelector('svg'), box = f.getBoundingClientRect(), NS = svg.namespaceURI;
+  svg.textContent = '';
+  const find = (scope, n) => { for (; scope; scope = scope.up) if (scope.names[n]) return scope.names[n]; return null; };
+  const R = n => { const r = n.node.getBoundingClientRect(); return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top }; };
+  const from = new Map(), into = new Map();
+  f.nodes.forEach(n => (n.s.wires || []).forEach(w => {
+    const src = find(n.scope, w.from);
+    if (!src || src === n) return;
+    if (!from.has(src)) from.set(src, []);
+    if (!into.has(n)) into.set(n, []);
+    const x = { src, to: n, w }; from.get(src).push(x); into.get(n).push(x);
+  }));
+  into.forEach(L => { // where each line enters, left and right counted apart
+    ['l', 'r'].forEach(side => {
+      const M = L.filter(x => (x.to.lane > x.src.lane ? 'l' : 'r') === side), r = R(L[0].to), gap = Math.min(9, (r.b - r.t - 18) / Math.max(1, M.length - 1));
+      M.sort((a, b) => a.src.lane - b.src.lane).forEach((x, i) => { x.side = side; x.y = r.t + (side === 'l' ? 12 : 9) + i * gap; });
+    });
+  });
+  const slots = [[], [], [], []], wide = (R(f.nodes[0]).l >= 0) && (f.clientWidth / 4 - 2);
+  const list = [...from].map(([src, L]) => ({ src, L, a: R(src) })).sort((a, b) => a.a.t - b.a.t);
+  const path = (d, color, w, dash) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', color); p.setAttribute('stroke-width', w); if (dash) p.setAttribute('stroke-dasharray', '3 3'); svg.append(p); };
+  list.forEach(({ src, L, a }) => {
+    const y0 = a.b - 11, end = Math.max(...L.map(x => x.y)), taken = slots[src.lane];
+    let k = 0;
+    while (taken[k] !== undefined && taken[k] > y0 - 4) k++;
+    taken[k] = end;
+    const room = f.clientWidth / 4 * (src.lane + 1) - a.r, x = a.r + Math.min(5 + k * (room > 20 ? 6 : 3.5), room - 2);
+    L.forEach(({ to, w, side, y }) => {
+      const t = R(to), bad = to.node.classList.contains('bad') && w.trust === 'claim', live = state.mode === 'build' || src.seen || src.s.wires.length === 0 && src.s.trust === 'claim';
+      const e = side === 'l' ? t.l - 5 : t.r + 5, d = e > x ? 1 : -1, r = Math.min(5, Math.abs(e - x), Math.max(0, y - y0));
+      const color = bad ? '#C8390B' : live ? COLOR[w.trust] : '#D8D0C2';
+      path(`M${a.r} ${y0}H${x - Math.min(4, x - a.r)}Q${x} ${y0} ${x} ${y0 + Math.min(4, y - y0)}V${y - r}Q${x} ${y} ${x + d * r} ${y}H${e}`, color, bad ? 3 : 1.7, w.test && !bad);
+      path(`M${e - d * 0.5} ${y - 3.5}L${e + d * 4.5} ${y}L${e - d * 0.5} ${y + 3.5}`, color, bad ? 3 : 1.7);
+    });
+  });
+}
+new ResizeObserver(wireAll).observe($('pic'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(wireAll);
+
+// ---- the builder ----
+const ABOUT = {
+  read: s => 'A fact that ' + s.party + ' is asked for.' + (s.trust === 'claim' ? ' It was looked up with something an agent said, so it counts as a claim.' : ''),
+  calc: s => 'A calculation. ' + { fact: 'It uses facts only, so it is a fact.', claim: 'Something in it is a claim, so it counts as a claim.', decided: 'It uses what somebody decided.' }[s.trust || 'fact'],
+  each: s => 'The steps below it are done for every item of ' + (s.value || 'a list') + '.',
+  claim: s => 'This is only what ' + (s.party || 'an agent') + ' says. Somebody has to decide before an effect can rest on it.',
+  decision: () => 'The lines are tried in order, and the first one that applies decides.',
+  effect: s => 'A change that ' + (s.party || 'a system') + ' is told to make. It happens only after a decision.',
+};
+const KINDS = { read: 'read', calc: 'calculation', each: 'loop', claim: 'claim', decision: 'decision', effect: 'effect' };
+function field(label, obj, key, opt = {}) {
+  const i = opt.area ? el('textarea') : el('input');
+  if (opt.area) i.rows = Math.max(2, String(obj[key]).split('\n').length); else i.type = 'text';
+  i.value = obj[key];
+  if (opt.list) i.setAttribute('list', 'd-' + opt.list);
+  if (opt.num) i.inputMode = 'decimal';
+  i.placeholder = opt.hint || '';
+  i.autocapitalize = 'off'; i.autocomplete = 'off'; i.spellcheck = false;
+  i.oninput = () => { obj[key] = opt.make ? opt.make(i.value) : i.value; preview(); };
+  return el('label', opt.wide ? 'wide' : '', label, i);
+}
+function choice(label, value, options, f) {
+  const s = el('select');
+  options.forEach(([v, t]) => s.append(new Option(t, v)));
+  s.value = value; s.onchange = () => f(s.value);
+  return label ? el('label', '', label, s) : s;
+}
+const OPS = ['is', 'is not', '<=', '>=', '<', '>', 'in'];
+function testRows(T) {
+  const box = el('div');
+  T.forEach((t, i) => {
+    const l = field('', t, 'left', { list: 'values', hint: 'value' }).querySelector('input'), r = field('', t, 'right', { list: 'values', hint: 'compared with' }).querySelector('input');
+    l.setAttribute('aria-label', 'The value that is tested'); r.setAttribute('aria-label', 'What it is compared with');
+    const op = choice('', t.op, OPS.map(o => [o, o]), v => { t.op = v; preview(); });
+    op.setAttribute('aria-label', 'How');
+    const x = btn('✕', '', () => { T.splice(i, 1); draw(); });
+    x.setAttribute('aria-label', 'Remove this test');
+    box.append(el('div', 'test', l, op, r, x));
+  });
+  box.append(btn(T.length ? 'Add another test' : 'Add a test', 'small', () => { T.push({ left: '', op: 'is', right: '' }); draw(); }));
+  return box;
+}
+function stepForm(s) {
+  const f = el('div'), F = el('div', 'fields');
+  f.append(F);
+  if (s.kind !== 'effect') F.append(field('Name', s, 'name'));
+  if (s.kind === 'read' || s.kind === 'effect') F.append(field('System', s, 'party', { list: 'system' }), field('Tool', s, 'tool'));
+  if (s.kind === 'claim') F.append(field('Agent', s, 'party', { list: 'agent' }), field('What it is asked to do', s, 'tool'));
+  if (/read|claim|effect/.test(s.kind)) F.append(field('What is passed', s, 'args', { list: 'values', hint: 'order, amount: pay' }));
+  if (s.kind === 'read' || s.kind === 'claim') F.append(field(s.kind === 'claim' ? 'What an answer may be' : 'Type, if it matters', s, 'type', { wide: true, area: /\n|^\w+\s*:/.test(s.type), hint: '"yes" | "no", or 0..100, or text' }));
+  if (s.kind === 'calc') F.append(field('Calculation', s, 'value', { list: 'values', wide: true, hint: 'total - fee' }));
+  if (s.kind === 'each') F.append(field('Goes through', s, 'value', { list: 'values' }));
+  if (s.kind === 'effect') f.append(el('div', 'lab', 'Only if'), testRows(s.tests));
+  if (s.kind === 'decision') {
+    s.answers.forEach((a, i) => {
+      const b = el('div', 'ans'), G = el('div', 'fields');
+      G.append(field('Authority', a, 'who', { list: 'authority' }),
+        choice('How', a.allow ? 'allows' : 'decides', [['allows', 'allows, in advance'], ['decides', 'decides, when asked']], v => { a.allow = v === 'allows'; draw(); }),
+        field(a.allow ? 'What is allowed' : 'The choices', a, 'value', { list: 'values', hint: a.allow ? 'offer' : 'offer | 0' }), ...(a.allow ? [field('In the range', a, 'in', { hint: '0..50, or empty' })] : []));
+      b.append(G, el('div', 'lab', a.allow ? 'Only if' : 'Asked only if'), testRows(a.tests));
+      if (a.allow) b.append(el('div', 'fields', field('Max per day, added up', a, 'total', { num: true, hint: 'no limit' }), field('Max times per day', a, 'times', { num: true, hint: 'no limit' })));
+      if (s.answers.length > 1) b.append(el('div', 'actions', btn('Remove this line', 'small', () => { s.answers.splice(i, 1); draw(); })));
+      f.append(b);
+    });
+    f.append(btn('Add another line', 'small', () => { s.answers.push({ who: '', allow: false, value: '', in: '', tests: [], total: '', times: '' }); draw(); }));
+  }
+  return f;
+}
+function caseForm(c) {
+  if (c.about == null) c.about = c.params.map(p => p.name + (p.claimed ? ' ?' : '')).join(', ');
+  const F = el('div', 'fields');
+  F.append(field('What is owed', c, 'name'), field('To', c, 'to', { list: 'party' }), field('Input', { a: c.about }, 'a', { make: v => { c.about = v; c.params = v.split(',').map(x => ({ name: x.replace('?', '').trim(), claimed: x.includes('?') })); return v; } }),
+    field('Owner', c, 'owner', { list: 'authority' }), field('Due', c, 'due', { hint: '2d, 4h or 30m' }), field('Done when', c, 'done', { hint: 'Shop.is_settled(order)' }), field('Escalate to', c, 'escalate', { list: 'authority' }));
+  return F;
+}
+function partyForm(p) {
+  const F = el('div', 'fields');
+  if (p.kind === 'authority' && p.needs) F.append(el('p', 'sub', 'Whoever decides under this authority has to show ' + p.needs.split('\n').join(', ') + '. Edit the text to change that.'));
+  if (p.kind === 'agent') F.append(field('Owner', p, 'owner', { list: 'authority' }));
+  return F;
+}
+let shownPreview = null;
+function changed(a, b) { // the lines of b that aren't in a
+  const A = a.split('\n'), B = b.split('\n');
+  let i = 0, j = 0;
+  while (i < B.length && A[i] === B[i]) i++;
+  while (j < B.length - i && j < A.length - i && A[A.length - 1 - j] === B[B.length - 1 - j]) j++;
+  return B.slice(i, B.length - j).join('\n');
+}
+function preview() { // what the change would write, and what the checker would say to it
+  if (!shownPreview || !state.draft) return;
+  const { will, said, apply } = shownPreview, r = JSON.parse(owe.edit(state.src, JSON.stringify(state.draft.change)));
+  will.hidden = true;
+  if (r.error) { said.className = 'said no'; said.textContent = r.error; apply.disabled = true; return; }
+  const lines = changed(state.src, r.src), v = JSON.parse(owe.check(r.src));
+  if (r.src === state.src) { said.className = 'said'; said.textContent = 'This is how the program reads now.'; apply.disabled = true; return; }
+  apply.disabled = false;
+  will.hidden = !lines.trim(); will.textContent = '';
+  const L = lines.split('\n'), in_ = Math.min(...L.filter(l => l.trim()).map(l => l.search(/\S/)));
+  L.forEach((l, i) => will.append(i ? '\n' : '', paint(l.slice(in_))));
+  said.className = 'said ' + (v.ok ? 'ok' : 'no');
+  said.textContent = v.ok ? 'The checker accepts the program with this change.' : 'With this change the checker would refuse the program: ' + v.message + '. You can still apply it and put that right in the next step.';
+}
+function commit() {
+  const d = state.draft, r = JSON.parse(owe.edit(state.src, JSON.stringify(d.change)));
+  if (r.error) return preview();
+  const c = shownCase(), was = c ? allSteps(c).map(s => s.line) : [];
+  let k = was.indexOf(d.change.line);
+  const keep = state.sel, renamed = d.change.do === 'case' ? d.change.case.name.trim() : '';
+  put(r.src);
+  if (renamed) state.view = renamed;
+  state.sel = null;
+  if (d.change.do === 'add') state.fresh = true;
+  check();
+  const now = shownCase();
+  if (now && k >= 0 && d.change.do === 'set') { const s = allSteps(now)[k]; if (s) choose(now, s); }
+  if (d.change.do === 'add' && now) { // the step that is new
+    const L = allSteps(now), i = L.findIndex((s, i) => !was.length || s.key && i > k && d.after && s.kind === d.change.step.kind && (s.name || '') === (d.change.step.name || '').trim() && (s.kind !== 'effect' || s.tool === d.change.step.tool.trim()));
+    if (i >= 0) choose(now, L[i]);
+  }
+}
+function panel(c, s, seen, pre) {
+  if (state.mode === 'debug') {
+    const a = dbg.out && dbg.out.ask;
+    if (a && a.case === c.name && s && a.step === pre + s.key && !seen) return question(a);
+    return past(c, s, seen);
+  }
+  const d = state.draft, ch = d.change, p = el('div', 'panel'), close = btn('Close', 'x', () => { state.sel = null; state.draft = null; state.party = ''; draw(); });
+  const title = ch.do === 'case' ? 'What is owed' : ch.do === 'party' ? ch.party.name : (ch.do === 'add' ? 'A new ' : 'This ') + KINDS[ch.step.kind];
+  p.append(el('div', 'head', el('h3', '', title), close));
+  if (ch.step) p.append(el('p', 'sub', ABOUT[ch.step.kind](ch.step)));
+  if (ch.do === 'party' && ch.party.may.length) p.append(el('p', 'sub', 'It may use ' + ch.party.may.join(', ') + '. That line is changed in the text.'));
+  p.append(ch.do === 'case' ? caseForm(ch.case) : ch.do === 'party' ? partyForm(ch.party) : stepForm(ch.step));
+  const will = el('div', 'will'), said = el('div', 'said'), apply = btn(ch.do === 'add' ? 'Add it' : 'Apply', 'go', commit);
+  shownPreview = { will, said, apply };
+  p.append(will, said);
+  const A = el('div', 'actions', apply);
+  if (ch.do === 'set') {
+    const at = find(c, s.line), move = (what, on) => { const b = btn({ up: 'Up', down: 'Down', remove: 'Remove' }[what], 'small', () => change({ do: what, line: s.line }, what)); b.disabled = !on; return b; };
+    A.append(move('up', at.i > 0), move('down', at.i < at.L.length - 1), move('remove', at.L.length > 1));
+    p.append(A, adders(c, 'Add a step after it', s.line, ''));
+    if (s.kind === 'each') p.append(adders(c, 'Or add one inside it', s.line, 'first'));
+  } else p.append(A);
+  p.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !apply.disabled) { e.preventDefault(); commit(); } });
+  queueMicrotask(preview);
+  return p;
+}
+function find(c, line) {
+  let hit = null;
+  const walk = L => L.forEach((s, i) => { if (s.line === line) hit = { L, i }; walk(s.body); });
+  walk(c.steps);
+  return hit;
+}
+function change(ch, what) {
+  const r = JSON.parse(owe.edit(state.src, JSON.stringify(ch)));
+  if (r.error) return;
+  const c = shownCase(), k = allSteps(c).findIndex(s => s.line === ch.line), me = allSteps(c)[k];
+  put(r.src); state.sel = null;
+  check();
+  if (what !== 'remove') { const s = allSteps(shownCase()).filter(s => s.key === me.key).sort((a, b) => Math.abs(a.line - me.line) - Math.abs(b.line - me.line))[0]; if (s) choose(shownCase(), s); }
+}
+function adders(c, label, line, where) {
+  const A = el('div', 'actions', el('span', 'sub', label));
+  [['read', 'Read'], ['calc', 'Calculation'], ['claim', 'Claim'], ['decision', 'Decision'], ['effect', 'Effect']].forEach(([k, t]) => {
+    const b = btn('', 'small', () => { state.sel = line; state.draft = { change: { do: 'add', line, where, step: blank(c, k, line) }, after: line, where }; draw(); });
+    b.append(MARK[k] + ' ' + t); b.setAttribute('aria-label', t);
+    A.append(b);
+  });
+  return A;
+}
+function blank(c, kind, line) { // a new step, filled in with what is at hand
+  const before = allSteps(c).filter(s => s.line <= line && s.name), first = c.params[0] ? c.params[0].name : '', last = k => before.filter(s => s.kind === k).pop();
+  const party = k => (picture.parties.find(p => p.kind === k) || { name: '' }).name, taken = new Set([...c.params.map(p => p.name), ...allSteps(c).map(s => s.name)]);
+  const name = n => { let x = n, i = 2; while (taken.has(x)) x = n + i++; return x; };
+  const s = { kind, name: '', party: '', tool: '', args: first, type: '', value: '', answers: [], tests: [] };
+  const claim = last('claim'), dec = last('decision');
+  if (kind === 'read') Object.assign(s, { name: name('facts'), party: party('system'), tool: 'find' });
+  if (kind === 'calc') { const n = last('read') || last('decision'); Object.assign(s, { name: name('part'), args: '', value: (n ? n.name : first) + ' * 0.1' }); }
+  if (kind === 'claim') Object.assign(s, { name: name('view'), party: party('agent') || 'Bot', tool: 'check', type: '"yes" | "no"', args: [first, ...before.filter(x => x.kind === 'read').map(x => x.name)].join(', ') });
+  if (kind === 'decision') Object.assign(s, { name: name('ok'), args: '', answers: [{ who: c.owner, allow: false, in: '', value: claim && !/"/.test(claim.type) && !claim.type.includes('\n') ? claim.name + (/text/.test(claim.type) ? ' | text' : ' | 0') : '"yes" | "no"', tests: [], total: '', times: '' }] });
+  if (kind === 'effect') { Object.assign(s, { party: party('system'), tool: 'record', args: first });
+    if (dec && /"/.test(dec.answers[0].value)) s.tests = [{ left: dec.name, op: 'is', right: dec.answers[dec.answers.length - 1].value.split(' | ')[0] }]; else if (dec) s.args += ', ' + dec.name; }
+  return s;
+}
+function parties(c) {
+  const box = el('div');
+
+  box.append(el('div', 'part', 'Who takes part'));
+  const chips = el('div', 'chips');
+  picture.parties.forEach(p => {
+    const b = btn(p.kind + ' ' + p.name, '', () => {
+      if (state.party === p.name) { state.party = ''; state.draft = null; } else { state.party = p.name; state.sel = null; state.draft = { change: { do: 'party', party: copy(p) } }; }
+      draw();
+    });
+    b.setAttribute('aria-pressed', state.party === p.name);
+    chips.append(b);
+  });
+  box.append(chips);
+  if (state.party && state.draft && state.draft.change.do === 'party') box.append(panel(c));
+  return box;
+}
+
+// ---- a new program ----
+const START = { agent: 'Helper', gives: 'amount', case: 'refund', to: 'Customer', thing: 'order', system: 'Shop', owner: 'Manager', upto: '20', total: '200', times: '30', taker: 'Director', due: '2d' };
+function freshForm() {
+  const box = $('fresh'), v = freshForm.v = freshForm.v || { ...START };
+  box.textContent = '';
+  const said = el('div', 'said no'); said.hidden = true;
+  const gap = (k, label, w) => { const i = el('input'); i.type = 'text'; i.value = v[k]; i.setAttribute('aria-label', label); i.style.width = (w || 8) + 2 + 'ch'; i.autocapitalize = 'off'; i.autocomplete = 'off'; i.spellcheck = false; i.oninput = () => { v[k] = i.value; i.style.width = Math.min(24, Math.max(w || 6, i.value.length) + 2) + 'ch'; said.hidden = true; }; return i; };
+  const kind = choice('', v.gives, [['amount', 'an amount'], ['yes', 'a yes or no'], ['text', 'a text']], x => { v.gives = x; freshForm(); });
+  kind.setAttribute('aria-label', 'What the agent gives');
+  const f = el('div', 'blank');
+  f.append(el('p', '', gap('to', 'Whom it is owed to'), ' is owed a ', gap('case', 'What is owed'), ' for each ', gap('thing', 'What each case is about'), ', within ', gap('due', 'Deadline', 4), '. ', gap('owner', 'Owner'), ' owns it, and ', gap('taker', 'Who takes over'), ' takes over if it is late.'));
+  f.append(el('p', '', 'The agent ', gap('agent', 'Agent'), ' claims ', kind, ', and the system ', gap('system', 'System'), ' carries it out.'));
+  if (v.gives === 'amount') f.append(el('p', '', 'The owner allows up to ', gap('upto', 'Amount', 5), ' in advance, max ', gap('total', 'Total per day', 6), ' a day, and decides every other amount.'));
+  if (v.gives === 'yes') f.append(el('p', '', 'The owner allows a yes in advance, max ', gap('times', 'Times per day', 4), ' times a day, and decides every other case.'));
+  if (v.gives === 'text') f.append(el('p', '', 'The owner uses the text as it is or writes another one.'));
+  f.append(said, el('div', 'actions', btn('Write the program', 'go', () => {
+    const r = JSON.parse(owe.fresh(JSON.stringify({ ...v, times: v.gives === 'yes' ? v.times : '' })));
+    if (r.error) { said.textContent = r.error + '.'; said.hidden = false; return; }
+    toggleNew(false);
+    setSource(r.src, v.case.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.owe');
+  }), btn('Cancel', '', () => toggleNew(false))));
+  box.append(f);
+}
+function toggleNew(on) { $('fresh').hidden = !on; $('new').setAttribute('aria-expanded', on); if (on) freshForm(); }
+
+// ---- the debugger ----
+const dbg = { name: '', values: {}, answers: {}, hist: [], late: '', before: {}, out: null, look: false };
+function reset() { Object.assign(dbg, { answers: {}, hist: [], late: '', out: null, look: false }); state.sel = null; state.turn = {}; }
+function given(c) {
+  const ex = examples.find(e => e.file === state.file), v = ex && ex.values[c.name] || [], mine = dbg.values[c.name] = dbg.values[c.name] || {};
+  return c.params.map((p, i) => mine[p.name] ?? (mine[p.name] = v[i] || (p.claimed ? '10' : p.name[0].toUpperCase() + '1')));
+}
+function run() {
+  if (!result || !result.ok) { dbg.out = null; draw(); return; }
+  if (!picture.cases.some(c => c.name === dbg.name)) { dbg.name = state.view; }
+  const c = picture.cases.find(c => c.name === dbg.name);
+  dbg.out = JSON.parse(owe.debug(state.src, JSON.stringify({ name: c.name, values: given(c), answers: dbg.answers, late: dbg.late, before: dbg.before })));
+  if (!dbg.look) state.view = dbg.out.ask ? dbg.out.ask.case : dbg.name;
+  draw();
+}
+function answer(id, text) {
+  if (!text.trim()) return;
+  (dbg.answers[id] = dbg.answers[id] || []).push(text);
+  dbg.hist.push(id); dbg.look = false; state.sel = null;
+  run();
+  settle();
+}
+function settle() { const p = document.querySelector('#pic .flow .panel') || document.querySelector('#pic .end'); if (p) p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+function back() { // one answer less. What was answered on a path that is no longer taken goes with it
+  const was = JSON.stringify(dbg.out);
+  while (dbg.hist.length) {
+    const id = dbg.hist.pop();
+    if (id === '\0late') dbg.late = ''; else { dbg.answers[id].pop(); if (!dbg.answers[id].length) delete dbg.answers[id]; }
+    state.sel = null; dbg.look = false; run();
+    if (JSON.stringify(dbg.out) !== was) break;
+  }
+  settle();
+}
+function runOf(c) { // the case that is shown, for the commitment that is open
+  const o = dbg.out;
+  if (!o) return null;
+  return c.name === dbg.name ? o.id : null;
+}
+function seenAt(c) {
+  const id = runOf(c), M = {};
+  if (dbg.out) dbg.out.trace.forEach(e => { if (e.run === id) M[e.kind === 'done' ? 'done' : e.step] = e; });
+  return key => M[key];
+}
+function turns(c, key) {
+  const id = runOf(c), o = dbg.out, re = new RegExp('^' + key.replace(/[^\w]/g, '\\$&') + '\\[(\\d+)\\]');
+  let n = 0;
+  if (o) [...o.trace.map(e => [e.run, e.step]), ...(o.ask ? [[o.ask.run, o.ask.step]] : [])].forEach(([r, s]) => { const m = r === id && s.match(re); if (m) n = Math.max(n, +m[1] + 1); });
+  return n;
+}
+function valueOf(c, name) { return c.name === dbg.name ? (dbg.values[c.name] || {})[name] || '' : ''; }
+function setup(c) {
+  const box = el('div', 'setup');
+  if (c.name !== dbg.name) {
+    box.append(el('div', 'sub', dbg.name + ' is the case that is running.'), el('div', '', btn('Run a case of ' + c.name + ' instead', 'small', () => { dbg.name = c.name; reset(); run(); })));
+    return box;
+  }
+  const F = el('div', 'fields');
+  given(c);
+  c.params.forEach(p => {
+    const i = el('input'); i.type = 'text'; i.value = dbg.values[c.name][p.name]; i.autocapitalize = 'off'; i.autocomplete = 'off'; i.spellcheck = false;
+    i.onchange = () => { if (i.value.trim()) { dbg.values[c.name][p.name] = i.value.trim(); setTimeout(run, 0); } };
+    F.append(el('label', '', 'The ' + p.name + (p.claimed ? ', as the opener claims it' : ''), i));
+  });
+  box.append(F);
+  const o = dbg.out, over = o && !o.ask && /done|closed|escalated/.test(o.state);
+  const A = el('div', 'actions'), b = btn('Back a step', 'small', back), again = btn('Start again', 'small', () => { reset(); run(); });
+  b.disabled = again.disabled = !dbg.hist.length;
+  A.append(b, again);
+  const late = btn('Let the deadline pass', 'small', () => { dbg.late = o.ask ? o.ask.id : 'end'; dbg.hist.push('\0late'); state.sel = null; dbg.look = false; run(); settle(); });
+  late.disabled = !!dbg.late || over || !o || !!o.error;
+  A.append(late);
+  box.append(A);
+  // limits per day only matter when something was used up earlier
+  const L = [];
+  allSteps(c).forEach(s => s.answers.forEach((a, i) => {
+    const what = a.who + '\'s allowance for ' + s.name;
+    if (a.total) L.push(['total ' + c.name + ' ' + s.name + ' ' + (i + 1), what + ' has added up to', a.total]);
+    if (a.times) L.push(['times ' + c.name + ' ' + s.name + ' ' + (i + 1), what + ' has applied', a.times]);
+  }));
+  if (L.length) {
+    const D = el('details', '', el('summary', '', 'Earlier today')), G = el('div', 'fields');
+    D.open = !!setup.open; D.ontoggle = () => { setup.open = D.open; };
+    D.append(el('div', 'sub', 'Fill in what other cases used up today, to see a limit per day being reached.'));
+    L.forEach(([k, t, m]) => {
+      const i = el('input'); i.type = 'text'; i.inputMode = 'decimal'; i.placeholder = '0 of ' + m; i.value = dbg.before[k] || '';
+      i.onchange = () => { const n = parseFloat(i.value); if (n > 0) dbg.before[k] = n; else delete dbg.before[k]; setTimeout(run, 0); };
+      G.append(el('label', '', t + (k.startsWith('total') ? '' : ', times'), i));
+    });
+    D.append(G); box.append(D);
+  }
+  return box;
+}
+function explain(answers) { // every line of a decision, and what became of it
+  const u = el('ul', 'why');
+  answers.forEach(a => {
+    const li = el('li', a.outcome === 'applies' ? 'applies' : '');
+    li.append(el('b', '', a.who + (a.allow ? ' allows, in advance' : ' decides, when asked')), ': ');
+    li.append({ applies: 'this line decides', tests: 'it doesn\'t apply', limit: 'its limit for the day is used up', later: 'not reached, because a line above decided' }[a.outcome] + '.');
+    const t = el('ul');
+    if (a.outcome !== 'later') { a.tests.forEach(x => t.append(testLine(x))); a.limits.forEach(x => t.append(el('li', /doesn't fit$/.test(x) ? 'nope' : '', x + '.'))); }
+    if (t.children.length) li.append(t);
+    u.append(li);
+  });
+  return u;
+}
+function testLine(x) {
+  const right = x.text.endsWith(' ' + x.right) || x.text.endsWith('"' + x.right + '"') ? '' : ', compared with ' + plainly(x.right);
+  return el('li', '', el('code', '', x.text), ' ', el('span', x.holds ? 'yes' : 'nope', x.error ? 'can\'t be worked out: ' + x.error : (x.holds ? 'holds' : 'doesn\'t hold') + ', it was ' + (plainly(x.left) || 'empty') + right));
+}
+function inputs(q, go, label) { // the ways to answer a question
+  const A = el('div', 'answer');
+  (q.options || []).forEach(o => A.append(btn(o, '', () => go(o))));
+  if (!q.options || q.free) {
+    const i = el('input'); i.type = 'text'; i.setAttribute('aria-label', 'Your answer');
+    i.inputMode = q.free === 'number' || /number/.test(q.hint || '') && !/commas/.test(q.hint || '') ? 'decimal' : 'text';
+    i.placeholder = q.free === 'text' ? 'your own words' : q.free === 'number' ? 'a number' : 'answer';
+    i.autocapitalize = 'off'; i.autocomplete = 'off'; i.spellcheck = false; i.value = q.value || '';
+    i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(i.value); } };
+    A.append(i, btn(label, 'go', () => go(i.value)));
+    if (matchMedia('(pointer:fine)').matches && !q.value) setTimeout(() => i.focus({ preventScroll: true }), 0);
+  }
+  return A;
+}
+function question(q) {
+  const p = el('div', 'panel');
+  p.append(el('div', 'who4', q.kind === 'decision' ? 'You decide as ' + q.who : 'You answer for ' + q.who + (q.kind === 'claim' ? ', an agent' : ', a system')));
+  p.append(el('div', 'q', q.kind === 'decision' ? 'Decide ' + q.name : q.text));
+  if (q.hint) p.append(el('div', 'sub', q.kind === 'decision' ? (q.options ? 'Or ' + q.hint : q.hint[0].toUpperCase() + q.hint.slice(1)) + '.' : 'It expects ' + q.hint + '.'));
+  if (q.kind === 'done') p.append(el('div', 'sub', 'This is how Owe finds out whether the work is done.'));
+  if (q.refused) p.append(el('div', 'said no', 'Your last answer was refused: ' + q.refused + '.' + (q.kind === 'claim' ? ' After three such answers the case escalates.' : '')));
+  p.append(inputs(q, t => answer(q.id, t), 'Answer'));
+  if (q.answers && q.answers.length > 1) p.append(el('div', 'part', 'Why ' + q.who + ' is asked'), explain(q.answers));
+  return p;
+}
+function past(c, s, e) { // a step that has been, or that hasn't come up yet
+  const p = el('div', 'panel'), close = btn('Close', 'x', () => { state.sel = null; draw(); });
+  const name = s ? s.kind === 'effect' ? s.party + '.' + s.tool : s.name : 'done';
+  p.append(el('div', 'head', el('h3', '', name), close));
+  if (!e) { p.append(el('p', 'sub', s && s.kind === 'each' ? 'The steps in it are done once for every item.' : 'The case hasn\'t come to this step.')); return p; }
+  p.append(el('p', '', sentence(e)));
+  if (e.answers && e.answers.length) p.append(explain(e.answers));
+  if (s && s.kind === 'effect' && e.tests && e.tests.length) { const u = el('ul', 'why'); e.tests.forEach(t => u.append(testLine(t))); p.append(u); }
+  (e.asked || []).filter(id => (dbg.answers[id] || []).length).forEach(id => {
+    const L = dbg.answers[id], part = id.split(' ').pop();
+    p.append(el('div', 'lab', e.asked.length > 1 ? 'Change ' + part + ' and run the case again' : 'Change this answer and run the case again'),
+      inputs({ value: L[L.length - 1] }, t => { if (!t.trim()) return; dbg.answers[id] = [t]; dbg.look = false; state.sel = null; run(); settle(); }, 'Run again'));
+  });
+  return p;
+}
+function sentence(e) {
+  const v = plainly(e.value);
+  switch (e.kind) {
+    case 'fact': return e.call ? e.name + ' is ' + v + ', from ' + e.call + '.' : e.name + ' is ' + v + ', calculated.';
+    case 'claim': return e.who + ' claims that ' + e.name + ' is ' + v + '.';
+    case 'refused': return 'The answers of ' + e.who + ' couldn\'t be used. ' + e.why + '.';
+    case 'auto': return e.name + ' is ' + v + ', allowed by ' + e.who + ' in advance.';
+    case 'answer': return e.name + ' is ' + v + ', decided by ' + e.who + ' when asked.';
+    case 'did': return e.call + ' would be sent.';
+    case 'skip': return 'It isn\'t sent, because not every test holds.';
+    case 'done': return e.run + ' is done.';
+    case 'escalated': return e.run + ' escalates to ' + e.who + ', because ' + e.why + '.';
+    case 'closed': return e.run + ' is closed by ' + e.who + '.';
+  }
+  return '';
+}
+const TMARK = { fact: '=', claim: '?', refused: '?', auto: '!', answer: '!', did: '>', skip: '>' };
+function ending(c) {
+  const o = dbg.out, out = [];
+  if (!o) return out;
+  if (o.error) return [el('p', 'verdict no', o.error)];
+  if (!o.ask) {
+    const why = { done: 'Nothing is left to do.', closed: 'It escalated, and whoever took over has closed it.', escalated: o.why, waiting: (o.why || '').replace(/^waiting for/, 'Waiting for') + '. Go back a step, or let the deadline pass.' }[o.state] || o.why;
+    out.push(el('div', 'end', el('span', 'pill ' + o.state, o.state), o.id + '. ' + why + ' Nothing was sent.'));
+  }
+  if (o.trace.length) {
+    const u = el('ol', 'trace');
+    o.trace.forEach(e => {
+      const b = btn('', '', () => { const hit = picture.cases.find(x => x.name === e.case), s = hit && allSteps(hit).find(s => s.line === e.line); if (!s) return;
+        state.view = e.case; dbg.look = true; state.sel = s.line;
+        e.step.replace(/(\w+)\[(\d+)\]/g, (_, n, i) => { state.turn[n] = +i; });
+        draw(); const p = document.querySelector('#pic .panel'); if (p) p.scrollIntoView({ block: 'center' }); });
+      b.append(TMARK[e.kind] ? mark(TMARK[e.kind]) : el('span', 'mark', ''), el('span', '', (e.kind === 'skip' ? e.step.replace(/#\d+$/, '').replace(/^~/, '') + ' isn\'t sent, because not every test holds.' : sentence(e))));
+      u.append(el('li', '', b));
+    });
+    out.push(el('div', 'part', 'What happened'), u);
+  }
+  return out;
+}
+
+// ---- wiring ----
+function save() {
+  try { localStorage.setItem('owe-playground', JSON.stringify({ src: state.src, file: state.file, mode: state.mode })); } catch (e) {}
+}
+function setSource(src, file) {
+  const same = file === state.file;
+  put(src);
+  state.file = file; state.sel = null; state.view = ''; state.draft = null; state.party = '';
+  if (!same) dbg.values = {};
+  dbg.before = {}; dbg.name = ''; reset();
+  check();
+}
+$('picks-label').textContent = examples.length + ' examples';
+$('picks').append(new Option('Your own program', '')); // shown when the program is no longer an example as it was written
+$('picks').options[0].disabled = $('picks').options[0].hidden = true;
+examples.forEach(e => {
+  let g = $('picks').lastElementChild;
+  if (g.label !== e.group) { g = el('optgroup'); g.label = e.group; $('picks').append(g); }
+  g.append(new Option(e.title, e.file));
+});
+function open_(e) { toggleNew(false); setSource(e.src, e.file); }
+$('picks').onchange = () => { const e = examples.find(e => e.file === $('picks').value); if (e) open_(e); };
+// A link such as #wire opens that example. The name is taken off the address afterwards, so that reloading keeps later changes.
+function linked() {
+  const name = location.hash.slice(1).replace(/-/g, '_'), e = name && examples.find(e => e.file === name + '.owe');
+  if (e) try { history.replaceState(null, '', location.pathname + location.search); } catch (x) {}
+  return e;
+}
+addEventListener('hashchange', () => { const e = linked(); if (e && ready) open_(e); });
+$('new').onclick = () => { if (ready) toggleNew($('fresh').hidden); };
+$('edit').onclick = () => { state.editing = !state.editing; show(); if (state.editing) $('src').focus(); };
+$('tidy').onclick = () => { put(owe.tidy(state.src)); check(); };
+$('undo').onclick = () => step(state.undo, state.redo);
+$('redo').onclick = () => step(state.redo, state.undo);
+$('m-build').onclick = () => { state.mode = 'build'; state.sel = null; state.draft = null; if (ready) { draw(); save(); } };
+$('m-debug').onclick = () => { state.mode = 'debug'; state.sel = null; state.draft = null; state.party = ''; dbg.look = false; if (dbg.name !== state.view && !dbg.hist.length) { dbg.name = state.view; } if (ready) { run(); save(); } };
+$('view').addEventListener('click', e => {
+  const l = e.target.closest('.l.step');
+  const sel = getSelection(); // someone marking text in this line is copying it, and text marked elsewhere doesn't count
+  if (!l || !sel.isCollapsed && String(sel) && sel.containsNode(l, true)) return;
+  const hit = stepAt(+l.dataset.n);
+  if (!hit) return;
+  if (state.view !== hit.c.name) { state.view = hit.c.name; dbg.look = true; }
+  if (state.sel === hit.s.line) state.sel = null;
+  choose(shownCase(), allSteps(shownCase()).find(s => s.line === hit.s.line));
+});
+let typing = null; // the text before a stretch of typing, so that undo takes the stretch back
+$('src').addEventListener('input', () => {
+  if (typing == null) typing = state.src;
+  state.src = $('src').value;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (typing !== state.src) { state.undo.push([typing, state.file]); state.redo = []; }
+    typing = null; state.sel = null; state.draft = null; state.party = '';
+    check();
+  }, 250);
+});
+$('src').addEventListener('keydown', e => {
+  if (e.key !== 'Tab' || e.shiftKey) return;
+  e.preventDefault();
+  const t = $('src'), a = t.selectionStart;
+  t.setRangeText('    ', a, t.selectionEnd, 'end');
+  t.dispatchEvent(new Event('input'));
+});
+
+function start(saved) {
+  try { saved = saved && saved.src ? saved : JSON.parse(localStorage.getItem('owe-playground') || 'null'); } catch (e) {}
+  if (saved && typeof saved.src === 'string' && saved.src.trim()) {
+    state.src = saved.src; state.file = saved.file || 'program.owe';
+    if (saved.mode === 'debug') state.mode = 'debug';
+    // A program kept from before the syntax changed can't be read any more, so its example is shown in its present form.
+    if (/^person |^\s+(from \w+ to|kept |else )/m.test(state.src)) { const now = examples.find(e => e.file === state.file) || examples[0]; state.src = now.src; state.file = now.file; }
+  }
+  const asked = linked();
+  if (asked && asked.src !== state.src) { state.undo.push([state.src, state.file]); state.src = asked.src; state.file = asked.file; }
+  $('src').value = state.src;
+  show();
+  const go = new Go();
+  const load = WebAssembly.instantiateStreaming
+    ? WebAssembly.instantiateStreaming(fetch('owe.wasm'), go.importObject).catch(() => fetch('owe.wasm').then(r => r.arrayBuffer()).then(b => WebAssembly.instantiate(b, go.importObject)))
+    : fetch('owe.wasm').then(r => r.arrayBuffer()).then(b => WebAssembly.instantiate(b, go.importObject));
+  load.then(r => { go.run(r.instance); ready = true; check(); })
+    .catch(() => { $('verdict').className = 'verdict no'; $('verdict').textContent = 'The checker could not be loaded in this browser, so programs can be read here but not checked.'; });
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ src: state.src, file: state.file, mode: state.mode }));
+if (hot && hot.ready) hot.ready(d => start(d || {})); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>

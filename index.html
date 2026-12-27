@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  The home page of Owe.
+  Copyright 2026 Swami Chandrasekaran
+  SPDX-License-Identifier: Apache-2.0
+  Author: Swami Chandrasekaran
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -6,9 +12,15 @@
 <title>Owe</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
 <meta name="description" content="Owe is a policy language that makes the authority given to AI agents exact and checkable. A program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.">
-<meta name="claude:search" content="The home page of Owe, a policy language for AI agents. It has a short launch film, a complete refund program with each part named, an example the checker refuses, a picture of where Owe sits between an agent and its systems, links to example programs, and questions and answers. Cream page with white cards and an orange accent.">
-<meta property="og:title" content="Owe">
-<meta property="og:description" content="A policy language that makes the authority given to AI agents exact and checkable.">
+<link rel="canonical" href="https://swamichandra.github.io/owe/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://swamichandra.github.io/owe/">
+<meta property="og:title" content="Owe: a policy language for AI agents">
+<meta property="og:description" content="Owe makes the authority given to AI agents exact and checkable.">
+<meta property="og:image" content="https://swamichandra.github.io/owe/owe-film.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@600;700&display=swap">
 <style>
 /* Four sizes of text: 26 and 18 for headings, 17 for reading, 15 for labels and notes. Code is 14, which looks the same size as 15. The title and the lead are the only others. */
@@ -17,7 +29,7 @@
 body{margin:0;background:#FBF7F0 radial-gradient(#E6DED1 1px,transparent 1.5px) 0 0/24px 24px;color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1120px;margin:0 auto;padding:56px 24px 40px}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--orange);text-decoration-thickness:2px}
-a:focus-visible,pre:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+a:focus-visible,pre:focus-visible,.lot:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
 h1{font:900 clamp(76px,13vw,132px)/.95 Fraunces,Georgia,serif;letter-spacing:-.03em;color:var(--orange);margin:10px 0 20px}
 h2{font:700 26px/1.25 var(--head);margin:0 0 10px;letter-spacing:-.005em}
 h3{font:700 18px/1.35 var(--head);margin:0}
@@ -81,19 +93,43 @@ figcaption{margin-top:10px}
 dt.c{white-space:nowrap}
 .parts dd{margin:0;font-size:var(--small);line-height:1.5;color:var(--sub)}
 .parts dd b{font-weight:600;color:var(--ink);margin-right:4px}
+/* the wall of example cards */
+.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.lot{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(60,40,20,.06);text-decoration:none;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.lot svg{width:100%;max-width:132px;aspect-ratio:1;padding:9%;border-radius:10px;box-sizing:border-box;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.lot.t1 svg{background:#FDE2D6}.lot.t2 svg{background:#DCEDE2}.lot.t3 svg{background:#ECE7DE}
+.lot .o{fill:var(--orange)}.lot .w{fill:#fff}.lot .k{fill:var(--ink)}
+.lot .n{position:absolute;left:12px;top:9px;font:600 var(--code)/1 var(--mono);color:var(--sub)}
+.lot .t{font:700 var(--small)/1.25 var(--head);letter-spacing:.07em;text-transform:uppercase}
+.lot:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(60,40,20,.12)}
+.lot.on{border:2px solid var(--orange);padding:13px 9px;box-shadow:0 10px 30px rgba(244,81,30,.14)}
+.lot.on svg{animation:turn .5s ease}
+.unveil{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px 40px;align-items:start;background:#fff;border:2px solid var(--orange);border-radius:16px;box-shadow:0 10px 30px rgba(244,81,30,.14);padding:20px 24px;animation:unveil .3s ease}
+.unveil[hidden]{display:none}
+.unveil p{margin-top:6px}
+.unveil .go{align-items:center}
+.unveil .go a{padding:9px 18px;font-size:var(--small)}
+.unveil button{font:600 var(--small)/1 Inter,system-ui,sans-serif;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.unveil button:hover{border-color:var(--ink)}
+.unveil .x{color:var(--sub)}
+@keyframes turn{from{transform:rotateY(90deg)}to{transform:none}}
+@keyframes unveil{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lot,.lot.on svg,.unveil{animation:none;transition:none}}
 /* examples, questions, links */
 .links{display:grid;gap:12px}
 .links .card{display:block;text-decoration:none;padding:18px}
 a.card:hover{border-color:var(--orange)}
 .links h3{margin-bottom:4px}
 a.card h3{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:4px}
-.ex{margin-top:18px}
 .all{margin-top:16px;font-weight:600}
 .faq{display:grid;gap:22px;margin:0}
 .faq dt{font-weight:600}
 .faq dd{margin:2px 0 0;max-width:42em;color:#3B3732}
 footer{margin-top:44px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+@media (min-width:560px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){
+.wall{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lot{padding:18px 14px 16px}.lot.on{padding:17px 13px 15px}
 .parts dl div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;padding:4px 0}
 dt.c{white-space:pre}
 }
@@ -110,8 +146,9 @@ dt.c{white-space:pre}
 .under{grid-column:2/5;margin-top:14px}
 .faq{display:block;columns:2;column-gap:48px}.faq div{break-inside:avoid;padding-bottom:22px}
 .links{grid-template-columns:repeat(4,1fr)}
+.unveil{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);padding:24px 28px}
 }
-@media (max-width:480px){main{padding:32px 16px}section{margin-top:52px}:root{--code:13px}dt.c{white-space:normal}.card{padding:16px 14px}.look .card{--code:clamp(8.5px,2.68vw,13px);padding:14px 11px}.parts{padding:4px 14px 12px}.group h3 small{display:block;margin:2px 0 0}.ex{grid-template-columns:1fr 1fr}.ex .card{padding:14px 12px}}
+@media (max-width:480px){main{padding:32px 16px}section{margin-top:52px}:root{--code:13px}dt.c{white-space:normal}.card{padding:16px 14px}.lot{padding-top:30px}.lot.on{padding-top:29px}.lot .t{font-size:13px;letter-spacing:.05em}.unveil{padding:16px 14px}.unveil pre{--code:clamp(9px,2.75vw,13px)}.look .card{--code:clamp(8.5px,2.68vw,13px);padding:14px 11px}.parts{padding:4px 14px 12px}.group h3 small{display:block;margin:2px 0 0}}
 </style>
 </head>
 <body>
@@ -121,7 +158,7 @@ dt.c{white-space:pre}
 <div class="brand"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><div class="eyebrow">A policy language for AI agents</div></div>
 <h1>Owe</h1>
 <p class="lead">Owe makes the authority given to AI agents exact and checkable. A program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.</p>
-<div class="go"><a href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary">Try it</a><a href="#examples">Examples</a><a href="https://claude.ai/artifact/VqsF7tvLyTazctmiciLZyQ">Manual</a></div>
+<div class="go"><a href="play/">Try it</a><a href="#examples">Examples</a><a href="manual.html">Manual</a></div>
 </div>
 <figure class="film">
 <video id="film" src="owe-film.mp4" poster="owe-film.jpg" width="1280" height="720" preload="none" playsinline controls aria-label="The launch film for Owe"></video>
@@ -153,7 +190,7 @@ dt.c{white-space:pre}
     <b>input</b>: order
     <b>owner</b>: <u>Manager</u>
     <b>due</b>: 2d
-    <b>done</b>: <u>Shop</u>.is_refunded(order)
+    <b>done</b>: <u>Shop</u>.is_settled(order)
     <b>escalate</b>: <u>Director</u>
 
     paid  <i class="m r">=</i> <u>Shop</u>.amount_paid(order)
@@ -161,15 +198,15 @@ dt.c{white-space:pre}
     pay   <i class="m d">!</i> <u>Manager</u> <b>allows</b> offer <b>in</b> 0..20
               <b>max</b> 200/<b>day</b>
           <i class="m d">!</i> <u>Manager</u> <b>decides</b> offer | 0
-    <i class="m e">&gt;</i> <u>Shop</u>.send_money(order, amount: pay)</pre>
+    <i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: pay)</pre>
 </div>
 <div>
 <h3>What it says</h3>
 <p>A customer is owed a refund within two days. The agent gives up to 20 by itself, to a total of 200 in a day. The manager decides everything else, and the director takes over if it is late.</p>
-<h3>What the checker refuses</h3>
-<p>Send the agent's offer in place of the manager's decision, and the program is refused before it runs.</p>
-<pre tabindex="0" aria-label="The changed line"><i class="m e">&gt;</i> <u>Shop</u>.send_money(order, amount: <mark>offer</mark>)</pre>
-<p class="no">line 20: Shop.send_money would act on offer, which is only what Helper claims. Someone has to decide first</p>
+<h3>What the checker rejects</h3>
+<p>Send the agent's offer in place of the manager's decision, and the program is rejected before it runs.</p>
+<pre tabindex="0" aria-label="The changed line"><i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: <mark>offer</mark>)</pre>
+<p class="no">line 20: Shop.settle would act on offer, which is only what Helper claims. Someone has to decide first</p>
 </div>
 </div>
 </section>
@@ -206,7 +243,7 @@ dt.c{white-space:pre}
 <div><dt class="c">    <b>input</b>: order</dt><dd><b>Input</b> one order is one case</dd></div>
 <div><dt class="c">    <b>owner</b>: <u>Manager</u></dt><dd><b>Owner</b> the manager is accountable for the refund</dd></div>
 <div><dt class="c">    <b>due</b>: 2d</dt><dd><b>Deadline</b> two days after the case opens</dd></div>
-<div><dt class="c">    <b>done</b>: <u>Shop</u>.is_refunded(order)</dt><dd><b>Postcondition</b> the shop confirms the refund</dd></div>
+<div><dt class="c">    <b>done</b>: <u>Shop</u>.is_settled(order)</dt><dd><b>Postcondition</b> the shop confirms the order is settled</dd></div>
 <div><dt class="c">    <b>escalate</b>: <u>Director</u></dt><dd><b>Escalation</b> the director takes over when it is late</dd></div>
 </dl></div>
 <div class="group"><h3>Steps <small>how it is carried out, from top to bottom</small></h3>
@@ -216,32 +253,40 @@ dt.c{white-space:pre}
 <div><dt class="c">    pay   <i class="m d">!</i> <u>Manager</u> <b>allows</b> offer <b>in</b> 0..20</dt><dd><b>Decision in advance</b> up to 20, nobody is asked</dd></div>
 <div><dt class="c">              <b>max</b> 200/<b>day</b></dt><dd><b>Limit</b> until such refunds reach 200 in a day</dd></div>
 <div><dt class="c">          <i class="m d">!</i> <u>Manager</u> <b>decides</b> offer | 0</dt><dd><b>Decision when asked</b> otherwise, the offer or 0</dd></div>
-<div><dt class="c">    <i class="m e">&gt;</i> <u>Shop</u>.send_money(order, amount: pay)</dt><dd><b>Effect</b> the shop sends the amount decided</dd></div>
+<div><dt class="c">    <i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: pay)</dt><dd><b>Effect</b> the shop settles the order as decided</dd></div>
 </dl></div>
 </div>
 </section>
 
 <section aria-labelledby="examples">
 <h2 id="examples">Examples</h2>
-<p>Each one opens in the playground, ready to change and debug.</p>
-<div class="links ex">
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#wire"><h3>Wire transfer</h3><p>Two people must agree before money leaves</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#expense"><h3>Expense claim</h3><p>Nobody approves their own claim</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#claim"><h3>Insurance claim</h3><p>Small, clean claims are paid at once, up to a daily total</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#contract"><h3>Contract</h3><p>Counsel decides each clause, one at a time</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#release"><h3>Software release</h3><p>Security decides, and the tests must pass</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#access"><h3>IT access</h3><p>Routine roles are granted at once</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#isolate"><h3>Security alert</h3><p>A workstation is cut off at once. A server needs a person</p></a>
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary#scale"><h3>Cloud capacity</h3><p>The agent adds a few machines by itself, up to a daily number</p></a>
+<p>Pick a card to see its program.</p>
+<div class="wall" id="wall">
+<a class="lot t1" href="play/#hello" data-file="hello.owe" data-says="The agent gives up to 20 by itself, to a total of 200 in a day. The manager decides the rest."><span class="n">1</span><svg aria-hidden="true" viewBox="0 0 96 96"><circle class="o" cx="48" cy="56" r="22"/><circle class="w" cx="48" cy="56" r="8"/><path d="M18 40A32 32 0 0 1 76 30"/><path d="M16 22v18h18"/></svg><span class="t">Refund</span></a>
+<a class="lot t2" href="play/#wire" data-file="wire.owe" data-says="Two people must agree before money leaves."><span class="n">2</span><svg aria-hidden="true" viewBox="0 0 96 96"><rect class="o" x="12" y="38" width="56" height="34" rx="5"/><circle class="w" cx="40" cy="55" r="8"/><path d="M52 22h32M74 12l10 10-10 10"/></svg><span class="t">Wire transfer</span></a>
+<a class="lot t3" href="play/#expense" data-file="expense.owe" data-says="Nobody approves their own claim."><span class="n">3</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="w" d="M26 12h44v70l-7.3-6-7.4 6-7.3-6-7.3 6-7.4-6-7.3 6z"/><path d="M37 28h22M37 40h22"/><path class="o" d="M37 54h22v8H37z"/></svg><span class="t">Expense claim</span></a>
+<a class="lot t1" href="play/#claim" data-file="claim.owe" data-says="Small, clean claims are paid at once, up to a daily total."><span class="n">4</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="o" d="M48 10l30 11v23c0 21-15 34-30 40-15-6-30-19-30-40V21z"/><path d="M34 46l10 10 18-20"/></svg><span class="t">Insurance claim</span></a>
+<a class="lot t2" href="play/#contract" data-file="contract.owe" data-says="Counsel decides each clause, one at a time."><span class="n">5</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="w" d="M24 10h32l18 18v58H24z"/><path d="M56 10v18h18M35 42h26M35 54h14"/><circle class="o" cx="60" cy="68" r="11"/></svg><span class="t">Contract</span></a>
+<a class="lot t3" href="play/#offer" data-file="offer.owe" data-says="Pay above the middle of the band needs the head of the department."><span class="n">6</span><svg aria-hidden="true" viewBox="0 0 96 96"><rect class="o" x="12" y="32" width="72" height="46" rx="6"/><path d="M35 32v-9a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v9M12 53h72"/><rect class="w" x="42" y="47" width="12" height="12" rx="2"/></svg><span class="t">Job offer</span></a>
+<a class="lot t1" href="play/#release" data-file="release.owe" data-says="Security decides, and the tests must pass."><span class="n">7</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="o" d="M41 62c0 10 7 14 7 24 0-10 7-14 7-24z"/><path class="w" d="M48 8c15 11 19 30 15 50H33C29 38 33 19 48 8z"/><path class="w" d="M33 48L21 64h14zM63 48l12 16H61z"/><circle class="o" cx="48" cy="33" r="7"/></svg><span class="t">Software release</span></a>
+<a class="lot t2" href="play/#access" data-file="access.owe" data-says="A routine role is granted at once. The owner of the system decides the rest."><span class="n">8</span><svg aria-hidden="true" viewBox="0 0 96 96"><path d="M46 48h40M72 48v13M84 48v10"/><circle class="o" cx="30" cy="48" r="18"/><circle class="w" cx="30" cy="48" r="6"/></svg><span class="t">IT access</span></a>
+<a class="lot t3" href="play/#isolate" data-file="isolate.owe" data-says="A workstation is cut off at once. A server needs a person."><span class="n">9</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="o" d="M48 12l38 68H10z"/><path d="M48 38v20"/><circle class="k" cx="48" cy="68" r="3"/></svg><span class="t">Security alert</span></a>
+<a class="lot t1" href="play/#scale" data-file="scale.owe" data-says="The agent adds a few machines by itself, up to a daily number."><span class="n">10</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="w" d="M27 46a13 13 0 0 1 1-26 19 19 0 0 1 36-3 14.5 14.5 0 0 1 5 29z"/><path class="o" d="M26 68h10v16H26zM43 60h10v24H43zM60 68h10v16H60z"/></svg><span class="t">Cloud capacity</span></a>
+<a class="lot t2" href="play/#refill" data-file="refill.owe" data-says="Unchanged refills are filled at once. The pharmacist sees every other one."><span class="n">11</span><svg aria-hidden="true" viewBox="0 0 96 96"><g transform="rotate(-45 48 48)"><rect class="w" x="14" y="33" width="68" height="30" rx="15"/><path class="o" d="M48 33H29a15 15 0 0 0 0 30h19z"/></g></svg><span class="t">Repeat prescription</span></a>
+<a class="lot t3" href="play/#erase" data-file="erase.owe" data-says="Each record is decided by itself."><span class="n">12</span><svg aria-hidden="true" viewBox="0 0 96 96"><path d="M14 26h66M14 44h40M14 62h22"/><g transform="rotate(-38 62 64)"><rect class="o" x="44" y="52" width="38" height="24" rx="5"/><path d="M58 52v24"/></g></svg><span class="t">Erasing personal data</span></a>
+<div class="unveil" id="unveil" hidden>
+<div><h3 id="unveil-t"></h3><p id="unveil-says"></p><p class="go"><a id="unveil-open" href="play/">Open in the playground</a><button id="unveil-close" type="button">Close</button></p></div>
+<pre id="unveil-code" tabindex="0" aria-labelledby="unveil-t"></pre>
 </div>
-<p class="all"><a href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary">All 21 examples</a></p>
+</div>
+<p class="all"><a href="play/">All 21 examples</a></p>
 </section>
 
 <section aria-labelledby="faq">
 <h2 id="faq">Questions</h2>
 <dl class="faq">
 <div><dt>Does a person approve everything?</dt><dd>No. The agent acts autonomously within its limits. People decide only what falls outside them.</dd></div>
-<div><dt>How is Owe different from Cedar and Rego?</dt><dd>Cedar and Rego evaluate one request at a time. Owe checks the whole program before it runs, and refuses any program in which an agent's claim could cause an action without a decision. It also states who is accountable for the result, by when, and who takes over.</dd></div>
+<div><dt>How is Owe different from Cedar and Rego?</dt><dd>Cedar and Rego evaluate one request at a time. Owe checks the whole program before it runs, and rejects any program in which an agent's claim could reach an action without a decision. It also states who is accountable for the result, by when, and who takes over.</dd></div>
 <div><dt>Why not a rules engine?</dt><dd>A rules engine trusts the facts it is given. Owe separates facts read from a system from claims made by an agent, and a claim has no authority until someone with authority decides on it. A rules engine you already run can be one of the systems Owe reads.</dd></div>
 <div><dt>Do I have to rebuild my agent?</dt><dd>No. The agent calls Owe over MCP or HTTP. Remove the agent's own credentials for those systems, and every action it takes there goes through the program.</dd></div>
 <div><dt>Does it work with our identity system?</dt><dd>Yes. An authority can require verified attributes, such as an approval level of 3 or more. Your identity provider supplies them with each decision, and the log records them.</dd></div>
@@ -251,20 +296,83 @@ dt.c{white-space:pre}
 </section>
 
 <section class="links" aria-label="Links">
-<a class="card" href="https://claude.ai/artifact/PYnBziZCEcCYTsuDv61Ary"><h3>Playground</h3><p>Write, draw, check and debug a program, with 21 examples to start from</p></a>
-<a class="card" href="https://claude.ai/artifact/VqsF7tvLyTazctmiciLZyQ"><h3>Manual</h3><p>The whole language, from the first program to the grammar</p></a>
-<a class="card" href="https://claude.ai/artifact/3DwyJesJn3N1z1hdrFQW24"><h3>Architecture</h3><p>Where Owe fits around an agent, in one picture</p></a>
-<div class="card"><h3>Code</h3><p>The checker, a reference runtime and a log verifier, in Go. Open source, coming to GitHub</p></div>
+<a class="card" href="play/"><h3>Playground</h3><p>Write, draw, check and debug a program, with 21 examples to start from</p></a>
+<a class="card" href="manual.html"><h3>Manual</h3><p>The whole language, from the first program to the grammar</p></a>
+<a class="card" href="architecture.html"><h3>Architecture</h3><p>Where Owe fits around an agent, in one picture</p></a>
+<a class="card" href="https://github.com/swamichandra/owe"><h3>Code</h3><p>The checker, a reference runtime and a log verifier, in Go. Open source on GitHub</p></a>
 </section>
 
-<footer><span>By Swami Chandrasekaran. A personal project, not affiliated with his employer.</span><span>Apache License 2.0</span></footer>
+<footer><span>By Swami Chandrasekaran. A personal project, not affiliated with his employer.</span><span><a href="https://github.com/swamichandra/owe/blob/main/LICENSE">Apache License 2.0</a></span></footer>
 </main>
+<script src="play/examples.js" defer></script>
 <script>
 {
   const film = document.getElementById('film'), play = document.getElementById('play');
   film.controls = false; play.hidden = false; // without this script the browser's own controls are there
   play.onclick = () => { film.controls = true; play.hidden = true; film.focus(); film.play().catch(() => {}); };
   film.addEventListener('ended', () => { film.controls = false; play.hidden = false; film.load(); });
+}
+// The wall of examples. A card unveils its program under its own row. Once the examples are there, a card stops being a
+// link, so that nothing around the page can follow it. Without the examples or without scripts, it stays a link to the playground.
+{
+  const wall = document.getElementById('wall'), box = document.getElementById('unveil'), code = document.getElementById('unveil-code');
+  const words = new Set('agent allows and as authority day decides done due each escalate false if in input is list max may not number of owe owner party sum system text times to true'.split(' '));
+  const chip = {'=': 'r', '?': 'c', '!': 'd', '>': 'e'};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+  function line(text) {                       // one line of a program, set like the program at the top of the page
+    const out = document.createDocumentFragment();
+    if (text.trimStart().startsWith('#')) { out.append(el('span', 'x', text)); return out; }
+    const m = /^(\s*(?:[a-z_][a-z0-9_]*\s+)?)([=?!>])(\s.*)$/.exec(text);
+    let rest = text;
+    if (m && !words.has(m[1].trim())) { out.append(m[1], el('i', 'm ' + chip[m[2]], m[2])); rest = m[3]; }
+    for (const part of rest.split(/("[^"]*"|[A-Za-z_][A-Za-z0-9_]*)/)) {
+      if (words.has(part)) out.append(el('b', '', part));
+      else if (/^[A-Z]/.test(part)) out.append(el('u', '', part));
+      else out.append(part);
+    }
+    return out;
+  }
+  let open = null;
+  function place() {                          // the program goes under the row of its card
+    const cards = [...wall.querySelectorAll('.lot')], cols = getComputedStyle(wall).gridTemplateColumns.split(' ').length;
+    const last = Math.min(cards.length, Math.ceil((cards.indexOf(open) + 1) / cols) * cols) - 1;
+    if (cards[last].nextElementSibling !== box) cards[last].after(box);
+  }
+  function close() {
+    if (open) { open.classList.remove('on'); open.setAttribute('aria-expanded', 'false'); }
+    open = null; box.hidden = true;
+  }
+  function show(card) {
+    const all = window.OWE_EXAMPLES || [], ex = all.find(e => e.file === card.dataset.file);
+    if (!ex) return false;
+    const was = open; close(); if (was === card) return true;
+    open = card; card.classList.add('on'); card.setAttribute('aria-expanded', 'true');
+    document.getElementById('unveil-t').textContent = card.querySelector('.t').textContent;
+    document.getElementById('unveil-says').textContent = card.dataset.says;
+    document.getElementById('unveil-open').href = card.dataset.href;
+    const lines = ex.src.replace(/\s+$/, '').split('\n');
+    while (lines.length && (lines[0].startsWith('#') || !lines[0].trim())) lines.shift();   // the card already says what the comment says
+    code.replaceChildren(); lines.forEach((l, i) => code.append(line(l), i < lines.length - 1 ? '\n' : ''));
+    place(); box.hidden = false;
+    box.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+    return true;
+  }
+  addEventListener('DOMContentLoaded', () => {   // the examples load before this, or not at all
+    if (!window.OWE_EXAMPLES) return;
+    wall.querySelectorAll('.lot').forEach(card => {
+      card.dataset.href = card.getAttribute('href'); card.removeAttribute('href');
+      card.setAttribute('role', 'button'); card.tabIndex = 0;
+      card.setAttribute('aria-expanded', 'false'); card.setAttribute('aria-controls', 'unveil');
+    });
+    wall.addEventListener('click', e => { const card = e.target.closest('.lot'); if (card) { e.preventDefault(); show(card); } });
+    wall.addEventListener('keydown', e => {
+      const card = e.target.closest('.lot');
+      if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(card); }
+    });
+  });
+  document.getElementById('unveil-close').onclick = () => { const c = open; close(); if (c) c.focus(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const c = open; close(); c.focus(); } });
+  addEventListener('resize', () => { if (open) place(); });
 }
 </script>
 </body>
