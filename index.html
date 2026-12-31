@@ -89,6 +89,7 @@ figcaption{margin-top:10px}
 .parts{margin-top:18px;padding:10px 24px 18px}
 .group h3{padding:16px 0 8px;border-bottom:1px solid var(--line)}
 .group h3 small{font-family:Inter,system-ui,sans-serif;font-weight:400;margin-left:8px}
+.parts+p{margin-top:20px}
 .parts dl{margin:0}
 .parts dl div{padding:7px 0}
 .parts dl div+div{border-top:1px solid #F1EBE0}
@@ -227,10 +228,10 @@ dt.c{white-space:pre}
 </section>
 
 <section aria-labelledby="parts">
-<h2 id="parts">The parts of a program</h2>
-<p>Every program has these three parts, in this order.</p>
+<h2 id="parts">Who, what and how</h2>
+<p>Every program says who is involved, what they owe and how it gets done, in that order.</p>
 <div class="card parts">
-<div class="group"><h3>Declarations <small>who and what takes part</small></h3>
+<div class="group"><h3>Who <small>takes part</small></h3>
 <dl>
 <div><dt class="c"><b>party</b> <u>Customer</u></dt><dd><b>Party</b> the customer is owed the refund</dd></div>
 <div><dt class="c"><b>authority</b> <u>Manager</u>, <u>Director</u></dt><dd><b>Authorities</b> two roles, each held by a person</dd></div>
@@ -238,7 +239,7 @@ dt.c{white-space:pre}
 <div><dt class="c">    <b>owner</b>: <u>Manager</u></dt><dd><b>Owner</b> the manager is accountable for the agent</dd></div>
 <div><dt class="c"><b>system</b> <u>Shop</u></dt><dd><b>System</b> the shop’s software</dd></div>
 </dl></div>
-<div class="group"><h3>Terms <small>what is owed, and who is accountable for it</small></h3>
+<div class="group"><h3>What <small>is owed, by when, and who is accountable</small></h3>
 <dl>
 <div><dt class="c"><b>owe</b> refund</dt><dd><b>Commitment</b> a refund is owed</dd></div>
 <div><dt class="c">    <b>to</b>: <u>Customer</u></dt><dd><b>Owed to</b> the customer</dd></div>
@@ -248,7 +249,7 @@ dt.c{white-space:pre}
 <div><dt class="c">    <b>done</b>: <u>Shop</u>.is_settled(order)</dt><dd><b>Postcondition</b> the shop confirms the order is settled</dd></div>
 <div><dt class="c">    <b>escalate</b>: <u>Director</u></dt><dd><b>Escalation</b> the director takes over when it is late</dd></div>
 </dl></div>
-<div class="group"><h3>Steps <small>how it is carried out, from top to bottom</small></h3>
+<div class="group"><h3>How <small>it gets done, from top to bottom</small></h3>
 <dl>
 <div><dt class="c">    paid  <i class="m r">=</i> <u>Shop</u>.amount_paid(order)</dt><dd><b>Read</b> what the customer paid</dd></div>
 <div><dt class="c">    offer <i class="m c">?</i> <u>Helper</u>.refund_due(order, paid) <b>as</b> 0..paid</dt><dd><b>Claim</b> the agent offers from 0 to what was paid</dd></div>
@@ -258,6 +259,7 @@ dt.c{white-space:pre}
 <div><dt class="c">    <i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: pay)</dt><dd><b>Effect</b> the shop settles the order as decided</dd></div>
 </dl></div>
 </div>
+<p>A program leaves out who holds each role and how to reach the systems. Both are in <code>connect.json</code>, so the program stays the same when someone leaves. How the agent thinks stays with whoever builds it.</p>
 </section>
 
 <section aria-labelledby="examples">
