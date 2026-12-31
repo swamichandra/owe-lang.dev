@@ -13,11 +13,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Owe</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
-<meta name="description" content="Owe is a policy language that makes the authority given to AI agents exact and checkable. A program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.">
+<meta name="description" content="Owe is a policy programming language that makes the authority given to AI agents exact and checkable. A program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.">
 <link rel="canonical" href="https://owe-lang.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://owe-lang.dev/">
-<meta property="og:title" content="Owe: a policy language for AI agents">
+<meta property="og:title" content="Owe: a policy programming language for AI agents">
 <meta property="og:description" content="Owe makes the authority given to AI agents exact and checkable.">
 <meta property="og:image" content="https://owe-lang.dev/owe-film.jpg">
 <meta property="og:image:width" content="1280">
@@ -158,28 +158,27 @@ dt.c{white-space:pre}
 <main>
 <header class="hero">
 <div>
-<div class="brand"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><div class="eyebrow">A policy language for AI agents</div></div>
+<div class="brand"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><div class="eyebrow">A policy programming language for AI agents</div></div>
 <h1>Owe</h1>
-<p class="lead">Owe makes the authority given to AI agents exact and checkable. A program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.</p>
+<p class="lead">Owe makes the authority given to AI agents exact and checkable. An Owe program states what an agent may do, what a person must decide, who is accountable, and when the work is complete.</p>
 <div class="go"><a href="play/">Try it</a><a href="#examples">Examples</a><a href="manual.html">Manual</a></div>
 </div>
 <figure class="film">
 <video id="film" src="owe-film.mp4" poster="owe-film.jpg" width="1280" height="720" preload="none" playsinline controls aria-label="The launch film for Owe"></video>
 <button id="play" type="button" hidden aria-label="Play the film, 21 seconds, with sound"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30"><path d="M8 4.5v21L26 15z" fill="#fff"/></svg></button>
-<figcaption>The launch film. 21 seconds, with sound.</figcaption>
 </figure>
 </header>
 
 <section aria-labelledby="why">
-<h2 id="why">Why</h2>
+<h2 id="why">Why Owe</h2>
 <div class="why">
-<p>Enterprises have agents that can approve refunds, negotiate contracts, move money and change production systems. Many hold them back, because the limits on those agents are scattered across code, prompts and settings that no one else can verify.</p>
-<p>Owe puts the limits in one short file. A person exercises judgment once, and it is amortized across every action within them. Risk, audit and security teams verify the file before the agent gets access.</p>
+<p>AI agents can move money, negotiate contracts and change production systems. Their authority is often scattered across prompts, code and configuration.</p>
+<p>Owe expresses that authority as an executable policy. A person defines the limits in advance; the runtime applies them and requests a decision when they do not cover a case.</p>
 </div>
 </section>
 
 <section aria-labelledby="program">
-<h2 id="program">What a program looks like</h2>
+<h2 id="program">What an Owe program looks like</h2>
 <div class="look">
 <div class="card owe">
 <pre aria-label="A complete Owe program" tabindex="0"><b>party</b> <u>Customer</u>
@@ -205,66 +204,48 @@ dt.c{white-space:pre}
 </div>
 <div>
 <h3>What it says</h3>
-<p>A customer is owed a refund within two days. The agent gives up to 20 by itself, to a total of 200 in a day. The manager decides everything else, and the director takes over if it is late.</p>
-<h3>What the checker rejects</h3>
-<p>Send the agent's offer in place of the manager's decision, and the program is rejected before it runs.</p>
+<p> A manager authorizes agent-proposed refunds up to $20 per order and $200 per day. Refunds exceeding either limit require the manager’s decision. Orders not settled within two days escalate to the director.</p>
+<h3>Static authority checking</h3>
+<p>Replacing the authorized amount <code>pay</code> with the agent’s claim offer bypasses the decision. The checker rejects the program.</p>
 <pre tabindex="0" aria-label="The changed line"><i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: <mark>offer</mark>)</pre>
 <p class="no">line 20: Shop.settle would act on offer, which is only what Helper claims. Someone has to decide first</p>
 </div>
 </div>
 </section>
 
+<section aria-labelledby="parts">
+<h2 id="parts">Program structure</h2>
+<div class="card parts">
+<div class="group"><h3>Who <small>Participants and roles</small></h3>
+<dl><div><dt class="c"><b>party</b>, <b>authority</b>, <b>agent</b>, <b>system</b></dt><dd>Declare the beneficiary, decision-makers, agents and systems.</dd></div></dl></div>
+<div class="group"><h3>What <small>The obligation</small></h3>
+<dl><div><dt class="c"><b>owe</b>, <b>to</b>, <b>input</b>, <b>owner</b></dt><dd>Define what is owed, to whom, the case inputs and the accountable owner.</dd></div>
+<div><dt class="c"><b>due</b>, <b>done</b>, <b>escalate</b></dt><dd>Set the deadline, completion condition and escalation authority.</dd></div></dl></div>
+<div class="group"><h3>How <small>Operations and authority</small></h3>
+<dl><div><dt class="c"><i class="m r">=</i> Read</dt><dd>Retrieve a fact from a system or compute a value.</dd></div>
+<div><dt class="c"><i class="m c">?</i> Claim</dt><dd>Obtain an agent’s assertion subject to defined constraints.</dd></div>
+<div><dt class="c"><i class="m d">!</i> Decision</dt><dd>Apply pre-authorized policy or obtain an explicit human decision.</dd></div>
+<div><dt class="c"><i class="m e">&gt;</i> Effect</dt><dd>Perform an action using facts or authorized decisions.</dd></div></dl></div>
+</div>
+<p>Role assignments and system connections are configured separately in <code>connect.json</code>. Personnel and infrastructure can change without modifying the policy.</p></section>
+
 <section aria-labelledby="fits">
-<h2 id="fits">Where it sits</h2>
+<h2 id="fits">Architecture:Where it sits</h2>
 <p>Owe sits between the agent and the systems it can change. The agent stays as it is.</p>
 <div class="fit">
 <div class="card"><h3>Agent</h3><small>Any model, any framework</small></div>
 <div class="w one"><span><i class="m c">?</i>claim</span></div>
-<div class="card owe"><h3><svg aria-hidden="true" width="36" height="36" viewBox="0 0 480 480" style="vertical-align:-5px;margin-right:10px"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg>Owe</h3><small>States what the agent may do, and is checked before it runs</small></div>
+<div class="card owe"><h3><svg aria-hidden="true" width="36" height="36" viewBox="0 0 480 480" style="vertical-align:-5px;margin-right:10px"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg>Owe</h3><small>States what an agent can do. Checked policy and reference runtime</small></div>
 <div class="w two"><span><i class="m r">=</i>read</span><span><i class="m e">&gt;</i>effect</span></div>
 <div class="card"><h3>Systems</h3><small>Applications, databases, transactions, over MCP</small></div>
-<div class="under"><div class="card"><h3>People</h3><small><i class="m d">!</i> set the limits and decide what is outside them</small></div><div class="card"><h3>Log</h3><small>Who authorized each action, and on what information. <code>owe verify</code> checks it against the program</small></div></div>
+<div class="under"><div class="card"><h3>People</h3><small><i class="m d">!</i> define policy and decide exceptions</small></div><div class="card"><h3>Log</h3><small>Authorization records checked against the policy by <code>owe verify</code></small></div></div>
 </div>
-</section>
-
-<section aria-labelledby="parts">
-<h2 id="parts">Who, what and how</h2>
-<p>Every program says who is involved, what they owe and how it gets done, in that order.</p>
-<div class="card parts">
-<div class="group"><h3>Who <small>takes part</small></h3>
-<dl>
-<div><dt class="c"><b>party</b> <u>Customer</u></dt><dd><b>Party</b> the customer is owed the refund</dd></div>
-<div><dt class="c"><b>authority</b> <u>Manager</u>, <u>Director</u></dt><dd><b>Authorities</b> two roles, each held by a person</dd></div>
-<div><dt class="c"><b>agent</b> <u>Helper</u></dt><dd><b>Agent</b> proposes the amount</dd></div>
-<div><dt class="c">    <b>owner</b>: <u>Manager</u></dt><dd><b>Owner</b> the manager is accountable for the agent</dd></div>
-<div><dt class="c"><b>system</b> <u>Shop</u></dt><dd><b>System</b> the shop’s software</dd></div>
-</dl></div>
-<div class="group"><h3>What <small>is owed, by when, and who is accountable</small></h3>
-<dl>
-<div><dt class="c"><b>owe</b> refund</dt><dd><b>Commitment</b> a refund is owed</dd></div>
-<div><dt class="c">    <b>to</b>: <u>Customer</u></dt><dd><b>Owed to</b> the customer</dd></div>
-<div><dt class="c">    <b>input</b>: order</dt><dd><b>Input</b> one order is one case</dd></div>
-<div><dt class="c">    <b>owner</b>: <u>Manager</u></dt><dd><b>Owner</b> the manager is accountable for the refund</dd></div>
-<div><dt class="c">    <b>due</b>: 2d</dt><dd><b>Deadline</b> two days after the case opens</dd></div>
-<div><dt class="c">    <b>done</b>: <u>Shop</u>.is_settled(order)</dt><dd><b>Postcondition</b> the shop confirms the order is settled</dd></div>
-<div><dt class="c">    <b>escalate</b>: <u>Director</u></dt><dd><b>Escalation</b> the director takes over when it is late</dd></div>
-</dl></div>
-<div class="group"><h3>How <small>it gets done, from top to bottom</small></h3>
-<dl>
-<div><dt class="c">    paid  <i class="m r">=</i> <u>Shop</u>.amount_paid(order)</dt><dd><b>Read</b> what the customer paid</dd></div>
-<div><dt class="c">    offer <i class="m c">?</i> <u>Helper</u>.refund_due(order, paid) <b>as</b> 0..paid</dt><dd><b>Claim</b> the agent offers from 0 to what was paid</dd></div>
-<div><dt class="c">    pay   <i class="m d">!</i> <u>Manager</u> <b>allows</b> offer <b>in</b> 0..20</dt><dd><b>Decision in advance</b> up to 20, nobody is asked</dd></div>
-<div><dt class="c">              <b>max total</b> 200/<b>day</b></dt><dd><b>Limit</b> until such refunds reach 200 in a day</dd></div>
-<div><dt class="c">          <b>otherwise</b> <u>Manager</u> <b>decides</b> offer | 0</dt><dd><b>Decision when asked</b> every other case: the offer or 0</dd></div>
-<div><dt class="c">    <i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: pay)</dt><dd><b>Effect</b> the shop settles the order as decided</dd></div>
-</dl></div>
-</div>
-<p>A program leaves out who holds each role and how to reach the systems. Both are in <code>connect.json</code>, so the program stays the same when someone leaves. How the agent thinks stays with whoever builds it.</p>
+<p><b>Trust boundary</b>: the runtime holds the credentials for protected systems. Agents must not have independent access to those systems.</p>
 </section>
 
 <section aria-labelledby="examples">
 <h2 id="examples">Examples</h2>
-<p>Pick a card to see its program.</p>
+<p>Select an example to inspect its Owe policy program.</p>
 <div class="wall" id="wall">
 <a class="lot t1" href="play/#hello" data-file="hello.owe" data-says="The agent gives up to 20 by itself, to a total of 200 in a day. The manager decides the rest."><span class="n">1</span><svg aria-hidden="true" viewBox="0 0 96 96"><circle class="o" cx="48" cy="56" r="22"/><circle class="w" cx="48" cy="56" r="8"/><path d="M18 40A32 32 0 0 1 76 30"/><path d="M16 22v18h18"/></svg><span class="t">Refund</span></a>
 <a class="lot t2" href="play/#wire" data-file="wire.owe" data-says="Two people must agree before money leaves."><span class="n">2</span><svg aria-hidden="true" viewBox="0 0 96 96"><rect class="o" x="12" y="38" width="56" height="34" rx="5"/><circle class="w" cx="40" cy="55" r="8"/><path d="M52 22h32M74 12l10 10-10 10"/></svg><span class="t">Wire transfer</span></a>
@@ -289,24 +270,24 @@ dt.c{white-space:pre}
 <section aria-labelledby="faq">
 <h2 id="faq">Questions</h2>
 <dl class="faq">
-<div><dt>Does a person approve everything?</dt><dd>No. The agent acts autonomously within its limits. People decide only what falls outside them.</dd></div>
-<div><dt>How is Owe different from Cedar and Rego?</dt><dd>Cedar and Rego evaluate one request at a time. Owe checks the whole program before it runs, and rejects any program in which an agent's claim could reach an action without a decision. It also states who is accountable for the result, by when, and who takes over.</dd></div>
-<div><dt>Why not a rules engine?</dt><dd>A rules engine trusts the facts it is given. Owe separates facts read from a system from claims made by an agent, and a claim has no authority until someone with authority decides on it. A rules engine you already run can be one of the systems Owe reads.</dd></div>
-<div><dt>Do I have to rebuild my agent?</dt><dd>No. The agent calls Owe over MCP or HTTP. Remove the agent's own credentials for those systems, and every action it takes there goes through the program.</dd></div>
-<div><dt>Does it work with our identity system?</dt><dd>Yes. An authority can require verified attributes, such as an approval level of 3 or more. Your identity provider supplies them with each decision, and the log records them.</dd></div>
-<div><dt>What does Owe guarantee?</dt><dd>The checker accepts a program only if every action in it rests on a decision by an authority. An agent's claim is never enough. This is tested, and not yet formally proven.</dd></div>
-<div><dt>Can I use it today?</dt><dd>Yes, to write, check and rehearse your own policies. The checker, the reference runtime and the verifier all work. Owe is a prototype, so keep it out of production for now.</dd></div>
+<div><dt>Does a person approve every action?</dt><dd>No. Standing authorization covers cases within policy. A person decides cases outside it.</dd></div>
+<div><dt>How is Owe different from Cedar and Rego?</dt><dd><a href="https://docs.cedarpolicy.com/">Cedar</a> evaluates access requests. <a href="https://www.openpolicyagent.org/docs/policy-language">Rego (OPA)</a> evaluates policies against data. Owe specifies an executable obligation and checks, before execution, whether an agent’s claim can reach an effect without authorization. It also handles human decisions, deadlines and escalation.</dd></div>
+<div><dt>Why not a rules engine?</dt><dd>A rules engine evaluates business rules. Owe distinguishes facts from agent claims and requires authorization before a claim can drive an effect. An existing rules engine can be one of the systems Owe reads.</dd></div>
+<div><dt>Do I need to rebuild my agent?</dt><dd>No. Agents can call Owe over MCP or HTTP. Protected system credentials must remain with the Owe runtime, not the agent.</dd></div>
+<div><dt>Can I use our identity provider?</dt><dd>Yes. Authorities can require verified attributes supplied by your identity provider, such as an approval level. The log records those attributes.</dd></div>
+<div><dt>What does the checker enforce?</dt><dd>An agent’s claim cannot be used as the basis for an effect without a decision. Effects may use facts and authorized decisions. The checker evaluates these dependencies before execution.</dd></div>
+<div><dt>What is Owe’s current status?</dt><dd>Owe is an early-stage implementation with a checker, reference runtime and verifier. Its authority guarantee is tested, not formally proven or independently reviewed. It is not yet recommended for production use.</dd></div>
 </dl>
 </section>
 
 <section class="links" aria-label="Links">
-<a class="card" href="play/"><h3>Playground</h3><p>Set limits and try cases without code, or write and debug the program, with 21 examples</p></a>
-<a class="card" href="manual.html"><h3>Manual</h3><p>The whole language, from the first program to the grammar</p></a>
-<a class="card" href="architecture.html"><h3>Architecture</h3><p>Where Owe fits around an agent, in one diagram</p></a>
-<a class="card" href="https://github.com/swamichandra/owe"><h3>Code</h3><p>The checker, a reference runtime and a verifier for its log, in Go. Open source on GitHub</p></a>
+<a class="card" href="play/"><h3>Playground</h3><p>Build, check and rehearse policies visually or in code.</p></a>
+<a class="card" href="manual.html"><h3>Manual</h3><p>Language syntax, semantics and examples.</p></a>
+<a class="card" href="architecture.html"><h3>Architecture</h3><p>Runtime, integration and trust boundary.</p></a>
+<a class="card" href="https://github.com/swamichandra/owe"><h3>Code</h3><p>Checker, runtime and verifier. Open source in Go.</p></a>
 </section>
 
-<footer><span>By Swami Chandrasekaran. A personal project, not affiliated with his employer.</span><span><a href="https://github.com/swamichandra/owe/blob/main/LICENSE">Apache License 2.0</a></span></footer>
+<footer><span>By Swami Chandrasekaran.</span><span><a href="https://github.com/swamichandra/owe/blob/main/LICENSE">Apache License 2.0</a></span></footer>
 </main>
 <script src="play/examples.js" defer></script>
 <script src="index.js" defer></script>
