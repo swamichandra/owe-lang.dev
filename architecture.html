@@ -14,7 +14,8 @@
 <title>Where Owe fits</title>
 <meta name="description" content="Where Owe fits in an AI agent: between the agent and the systems of record, with the people who hold authority and the log.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="fonts/fonts.css"><style>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="nav.css"><style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:#161514}
 a{color:#161514}a:hover{color:#444444}
 </style>
@@ -25,8 +26,13 @@ html,body{background:#FBF7F0}
 .canvas{width:1600px;height:1000px;transform-origin:0 0}
 </style>
 </head>
-<body>
-<div class="top"><a href="./">Owe</a> / Where it fits</div>
+<body id="top">
+<nav class="nav" aria-label="Site"><div>
+<a class="home" href="./" aria-label="Owe, home"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><span>Owe</span></a>
+<div class="menu" id="menu" popover><a href="./#program">Program</a><a href="./#examples">Examples</a><a href="./#faq">FAQ</a><a href="architecture.html" aria-current="page">Architecture</a><a href="manual.html">Manual</a><a href="https://github.com/swamichandra/owe">GitHub</a></div>
+<a class="try" href="play/">Playground</a>
+<button class="open" type="button" popovertarget="menu">Menu</button>
+</div></nav>
 <div class="fitbox"><div class="canvas"><div style="position: relative; width: 1600px; height: 1000px; background-color: #FBF7F0; background-image: radial-gradient(#E6DED1 1px, transparent 1.5px); background-size: 24px 24px; font-size: 16px; line-height: 24px">
 <div style="position: absolute; left: 304px; top: 324px; width: 536px; height: 416px; box-sizing: border-box; background: #F4EEE4; border: 1px dashed #CFC5B5; border-radius: 22px"></div>
 <svg role="img" aria-label="From Work surface to the Agent" width="63" height="8" viewBox="0 0 63 8" preserveAspectRatio="none" style="position: absolute; left: 240px; top: 516px; width: 63px; height: 8px; overflow: visible; fill: none; stroke: #161514; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#161514" stroke="none" style="stroke: none; fill: #161514; fill: context-stroke"/></marker></defs><path d="M 0 4 L 59 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>

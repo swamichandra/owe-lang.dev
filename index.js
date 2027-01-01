@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Author: Swami Chandrasekaran
 //
-// The home page: the film and the wall of examples.
+// The home page: the film, the wall of examples and the menu.
 'use strict';
 
 {
@@ -72,4 +72,15 @@
   document.getElementById('unveil-close').onclick = () => { const c = open; close(); if (c) c.focus(); };
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) { const c = open; close(); c.focus(); } });
   addEventListener('resize', () => { if (open) place(); });
+}
+// The menu marks the section that is being read.
+{
+  const links = [...document.querySelectorAll('.nav .menu a[href^="#"]')];
+  const at = new IntersectionObserver(all => all.forEach(x => {
+    const a = links.find(l => l.hash === '#' + x.target.getAttribute('aria-labelledby'));
+    if (a) { if (x.isIntersecting) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+  }), {rootMargin: '-30% 0px -65% 0px'});
+  document.querySelectorAll('section[aria-labelledby]').forEach(s => at.observe(s));
+  const menu = document.getElementById('menu');   // on a phone it opens over the page, and a choice closes it
+  menu.addEventListener('click', e => { if (e.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
 }

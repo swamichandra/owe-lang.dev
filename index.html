@@ -24,6 +24,7 @@
 <meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="nav.css">
 <style>
 /* Four sizes of text: 26 and 18 for headings, 17 for reading, 15 for labels and notes. Code is 14, which looks the same size as 15. The title and the lead are the only others. */
 :root{--ink:#161514;--sub:#5C574F;--line:#E3DBCE;--orange:#F4511E;--deep:#B8380F;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--head:Outfit,Inter,sans-serif;--small:15px;--code:14px}
@@ -89,7 +90,7 @@ figcaption{margin-top:10px}
 .parts{margin-top:18px;padding:10px 24px 18px}
 .group h3{padding:16px 0 8px;border-bottom:1px solid var(--line)}
 .group h3 small{font-family:Inter,system-ui,sans-serif;font-weight:400;margin-left:8px}
-.parts+p{margin-top:20px}
+.parts+p,.fit+p{margin-top:20px}
 .parts dl{margin:0}
 .parts dl div{padding:7px 0}
 .parts dl div+div{border-top:1px solid #F1EBE0}
@@ -125,9 +126,14 @@ a.card:hover{border-color:var(--orange)}
 .links h3{margin-bottom:4px}
 a.card h3{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:4px}
 .all{margin-top:16px;font-weight:600}
-.faq{display:grid;gap:22px;margin:0}
-.faq dt{font-weight:600}
-.faq dd{margin:2px 0 0;max-width:42em;color:#3B3732}
+.faq{border-top:1px solid var(--line);max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 24px/1 var(--mono);color:var(--deep)}
+.faq details[open] summary::after{content:"\2212"}
+.faq summary:focus-visible{outline:3px solid var(--orange);outline-offset:2px;border-radius:6px}
+.faq details p{margin:0;padding:0 40px 18px 0;color:#3B3732}
 footer{margin-top:44px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
 @media (min-width:560px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){
@@ -147,14 +153,19 @@ dt.c{white-space:pre}
 .w.one span{transform:translateY(-22px)}.w.two{gap:12px}
 .w span{background:none}
 .under{grid-column:2/5;margin-top:14px}
-.faq{display:block;columns:2;column-gap:48px}.faq div{break-inside:avoid;padding-bottom:22px}
 .links{grid-template-columns:repeat(4,1fr)}
 .unveil{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);padding:24px 28px}
 }
 @media (max-width:480px){main{padding:32px 16px}section{margin-top:52px}:root{--code:13px}dt.c{white-space:normal}.card{padding:16px 14px}.lot{padding-top:30px}.lot.on{padding-top:29px}.lot .t{font-size:13px;letter-spacing:.05em}.unveil{padding:16px 14px}.unveil pre{--code:clamp(9px,2.75vw,13px)}.look .card{--code:clamp(8.5px,2.68vw,13px);padding:14px 11px}.parts{padding:4px 14px 12px}.group h3 small{display:block;margin:2px 0 0}}
 </style>
 </head>
-<body>
+<body id="top">
+<nav class="nav" aria-label="Site"><div>
+<a class="home" href="#top" aria-label="Owe, back to the top"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><span>Owe</span></a>
+<div class="menu" id="menu" popover><a href="#program">Program</a><a href="#examples">Examples</a><a href="#faq">FAQ</a><a href="architecture.html">Architecture</a><a href="manual.html">Manual</a><a href="https://github.com/swamichandra/owe">GitHub</a></div>
+<a class="try" href="play/">Playground</a>
+<button class="open" type="button" popovertarget="menu">Menu</button>
+</div></nav>
 <main>
 <header class="hero">
 <div>
@@ -204,9 +215,9 @@ dt.c{white-space:pre}
 </div>
 <div>
 <h3>What it says</h3>
-<p> A manager authorizes agent-proposed refunds up to $20 per order and $200 per day. Refunds exceeding either limit require the manager’s decision. Orders not settled within two days escalate to the director.</p>
+<p>A manager authorizes agent-proposed refunds up to $20 per order and $200 per day. Refunds exceeding either limit require the manager’s decision. Orders not settled within two days escalate to the director.</p>
 <h3>Static authority checking</h3>
-<p>Replacing the authorized amount <code>pay</code> with the agent’s claim offer bypasses the decision. The checker rejects the program.</p>
+<p>Replacing the authorized amount <code>pay</code> with the agent’s claim <code>offer</code> would bypass the decision. The checker rejects the program.</p>
 <pre tabindex="0" aria-label="The changed line"><i class="m e">&gt;</i> <u>Shop</u>.settle(order, amount: <mark>offer</mark>)</pre>
 <p class="no">line 20: Shop.settle would act on offer, which is only what Helper claims. Someone has to decide first</p>
 </div>
@@ -269,18 +280,18 @@ dt.c{white-space:pre}
 
 <section aria-labelledby="faq">
 <h2 id="faq">FAQ</h2>
-<dl class="faq">
-<div><dt>Does a person approve every action?</dt><dd>No. Standing authorization covers cases within policy. People decide cases outside those limits.</dd></div>
-<div><dt>Why a new language, when Cedar and Rego exist?</dt><dd>Cedar evaluates access requests; Rego evaluates policies against data. Owe specifies executable obligations and statically checks whether agent claims can reach effects without authorization. It also defines accountability, human decisions, deadlines and escalation.</dd></div>
-<div><dt>What if the agent goes around Owe?</dt><dd>Then Owe can't stop it. Remove the agent's own credentials first, as you would for any gateway. Owe also can't tell when a system reports a false fact, or when a person approves without reading.</dd></div>
-<div><dt>Who has tested it?</dt><dd>Only its author so far. Owe is experimental, and nobody has reviewed its security independently. Try to get an agent's claim past the checker, and <a href="https://github.com/swamichandra/owe/blob/main/docs/SECURITY.md">report it</a> if you succeed.</dd></div>
-<div><dt>Do I need to read code to use it?</dt><dd>The playground shows a policy as a board. You drag the limit, try a case and see who decides. The program behind it is about 20 lines.</dd></div>
-<div><dt>Does Owe repace a rules engine?</dt><dd>No. Owe distinguishes facts from agent claims and requires authorization before a claim can drive an effect. An existing rules engine can serve as a system within an Owe program.</dd></div>
-<div><dt>Do I need to rebuild my agent?</dt><dd>No. Agents can call Owe over MCP or HTTP. Protected system credentials must remain with the Owe runtime, not the agent.</dd></div>
-<div><dt>Can I use our identity provider?</dt><dd>Yes. Authorities can require verified attributes supplied by your identity provider, such as an approval level. The log records those attributes.</dd></div>
-<div><dt>What does the checker enforce?</dt><dd>An agent’s claim cannot be used as the basis for an effect without a decision. Effects may use facts and authorized decisions. The checker evaluates these dependencies before execution.</dd></div>
-<div><dt>What is Owe’s current status?</dt><dd>Owe is an early-stage implementation with a checker, reference runtime, playground and verifier. The language may evolve between releases. Its authority guarantees are tested but not formally proven or independently reviewed. Production use is not yet recommended.</dd></div>
-</dl>
+<div class="faq">
+<details><summary>Does a person approve every action?</summary><p>No. Standing authorization covers cases within policy. People decide cases outside those limits.</p></details>
+<details><summary>Why a new language, when Cedar and Rego exist?</summary><p>Cedar evaluates access requests; Rego evaluates policies against data. Owe specifies executable obligations and statically checks whether agent claims can reach effects without authorization. It also defines accountability, human decisions, deadlines and escalation.</p></details>
+<details><summary>What if the agent goes around Owe?</summary><p>Then Owe can't stop it. Remove the agent's own credentials first, as you would for any gateway. Owe also can't tell when a system reports a false fact, or when a person approves without reading.</p></details>
+<details><summary>Who has tested it?</summary><p>Only its author so far. Owe is experimental, and nobody has reviewed its security independently. Try to get an agent's claim past the checker, and <a href="https://github.com/swamichandra/owe/blob/main/docs/SECURITY.md">report it</a> if you succeed.</p></details>
+<details><summary>Do I need to read code to use it?</summary><p>The playground shows a policy as a board. You drag the limit, try a case and see who decides. The program behind it is about 20 lines.</p></details>
+<details><summary>Does Owe replace a rules engine?</summary><p>No. Owe distinguishes facts from agent claims and requires authorization before a claim can drive an effect. An existing rules engine can serve as a system within an Owe program.</p></details>
+<details><summary>Do I need to rebuild my agent?</summary><p>No. Agents can call Owe over MCP or HTTP. Protected system credentials must remain with the Owe runtime, not the agent.</p></details>
+<details><summary>Can I use our identity provider?</summary><p>Yes. Authorities can require verified attributes supplied by your identity provider, such as an approval level. The log records those attributes.</p></details>
+<details><summary>What does the checker enforce?</summary><p>An agent’s claim cannot be used as the basis for an effect without a decision. Effects may use facts and authorized decisions. The checker evaluates these dependencies before execution.</p></details>
+<details><summary>What is Owe’s current status?</summary><p>Owe is an early-stage implementation with a checker, reference runtime, playground and verifier. The language may evolve between releases. Its authority guarantees are tested but not formally proven or independently reviewed. Production use is not yet recommended.</p></details>
+</div>
 </section>
 
 <section class="links" aria-label="Links">
@@ -292,6 +303,7 @@ dt.c{white-space:pre}
 
 <footer><span>By Swami Chandrasekaran.</span><span><a href="https://github.com/swamichandra/owe/blob/main/LICENSE">Apache License 2.0</a></span></footer>
 </main>
+<a class="up" href="#top" aria-label="Back to top"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5"/></svg></a>
 <script src="play/examples.js" defer></script>
 <script src="index.js" defer></script>
 </body>

@@ -1,0 +1,37 @@
+/* The menu on every page, the button that leads back to the top, and the contents of the manual.
+   Copyright 2026 Swami Chandrasekaran, SPDX-License-Identifier: Apache-2.0 */
+html{scroll-padding-top:78px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(251,247,240,.95);border-bottom:1px solid #E3DBCE;font:500 15px/1.2 Inter,system-ui,sans-serif}
+.nav>div{max-width:1120px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:22px}
+.nav a{color:#161514;text-decoration:none;white-space:nowrap}
+.nav .home{display:flex;align-items:center;gap:9px;font:900 24px/1 Fraunces,Georgia,serif;color:#F4511E;flex:none}
+.nav .menu{position:static;inset:auto;width:auto;height:auto;margin:0 0 0 auto;padding:0;border:0;background:none;color:inherit;overflow:visible;display:flex;gap:4px}
+.nav .open{display:none}
+.nav .menu a{padding:12px;border-radius:8px}
+.nav .menu a:hover{background:#F1EADF}
+.nav .menu a[aria-current]{color:#B8380F;font-weight:600}
+.nav .try{flex:none;padding:10px 18px;border-radius:999px;background:#B8380F;color:#fff;font-weight:600}
+.nav .try:hover,.nav .try[aria-current]{background:#161514}
+.nav a:focus-visible,.up:focus-visible{outline:3px solid #F4511E;outline-offset:-3px}
+.up{position:fixed;right:18px;bottom:18px;z-index:19;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#161514;box-shadow:0 4px 16px rgba(40,25,10,.28)}
+.up:hover{background:#B8380F}
+@supports (animation-timeline:scroll()){ /* it appears once the page has been scrolled */
+.up{animation:up linear both;animation-timeline:scroll();animation-range:300px 500px}
+@keyframes up{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+}
+.toc{font-size:15px;line-height:1.35;background:#fff;border:1px solid #E3DBCE;border-radius:12px;padding:16px 18px;margin:0 0 28px}
+.toc b{display:block;margin-bottom:6px}
+.toc a{display:block;padding:6px 0;text-decoration:none;color:#3B3732}
+.toc a:hover{color:#B8380F;text-decoration:underline}
+@media (min-width:1280px){.toc{position:fixed;top:92px;left:max(18px,calc(50vw - 652px));width:216px;margin:0;background:none;border:0;padding:0;font-size:14px}}
+@media (max-width:860px){ /* on a phone the links open from a button */
+.nav>div{padding:0 16px;gap:10px;height:56px}
+.nav .home{margin-right:auto}
+.nav .open{display:block;font:600 15px/1 Inter,system-ui,sans-serif;color:#161514;background:#fff;border:1.5px solid #161514;border-radius:999px;padding:11px 16px;cursor:pointer}
+.nav .open:focus-visible{outline:3px solid #F4511E;outline-offset:2px}
+.nav .menu{display:none}
+.nav .menu:popover-open{display:grid;gap:0;position:fixed;inset:64px 12px auto auto;min-width:220px;margin:0;padding:8px;background:#fff;border:1px solid #E3DBCE;border-radius:14px;box-shadow:0 14px 40px rgba(40,25,10,.25)}
+.nav .menu a{padding:14px 16px;font-size:17px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{.nav,.up{display:none}}

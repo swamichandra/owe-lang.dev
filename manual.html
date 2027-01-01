@@ -15,6 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 480%22%3E%3Cpath d=%22M0 105A105 105 0 0 1 105 0L375 0A105 105 0 0 1 480 105L480 150L390 150L390 210L330 210L330 174A24 24 0 0 0 306 150L174 150A24 24 0 0 0 150 174L150 240L60 240L60 300L0 300Z%22 fill=%22%23F4511E%22/%3E%3Cpath d=%22M480 375A105 105 0 0 1 375 480L105 480A105 105 0 0 1 0 375L0 330L90 330L90 270L150 270L150 306A24 24 0 0 0 174 330L306 330A24 24 0 0 0 330 306L330 240L420 240L420 180L480 180Z%22 fill=%22%23161514%22/%3E%3C/svg%3E">
 <meta name="description" content="The manual of Owe, a policy language for AI agents: what it is for, how to write and run a program, and every part of the language.">
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="nav.css">
 <style>
 :root{--ink:#161514;--sub:#5C574F;--line:#E3DBCE;--orange:#F4511E;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
@@ -38,10 +39,16 @@ th{background:#F6F0E6;font-weight:600}
 @media (max-width:480px){body{font-size:16px}pre{font-size:12px;padding:12px}}
 </style>
 </head>
-<body>
+<body id="top">
+<nav class="nav" aria-label="Site"><div>
+<a class="home" href="./" aria-label="Owe, home"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><span>Owe</span></a>
+<div class="menu" id="menu" popover><a href="./#program">Program</a><a href="./#examples">Examples</a><a href="./#faq">FAQ</a><a href="architecture.html">Architecture</a><a href="manual.html" aria-current="page">Manual</a><a href="https://github.com/swamichandra/owe">GitHub</a></div>
+<a class="try" href="play/">Playground</a>
+<button class="open" type="button" popovertarget="menu">Menu</button>
+</div></nav>
 <main>
-<div class="top"><a href="./">Owe</a> / Manual</div>
 <h1 id="the-owe-language">The Owe Language</h1>
+<nav class="toc" aria-label="Contents"><b>Contents</b><a href="#1-what-owe-is-for">1. What Owe is for</a><a href="#2-first-programs">2. First programs</a><a href="#3-writing-your-own-program">3. Writing your own program</a><a href="#4-the-language">4. The language</a><a href="#5-connecting-real-systems-agents-and-people">5. Connecting real systems, agents and people</a><a href="#6-understanding-and-changing-a-program">6. Understanding and changing a program</a><a href="#7-more-examples">7. More examples</a><a href="#8-reference">8. Reference</a><a href="#9-what-owe-does-not-do">9. What Owe does not do</a></nav>
 <p>Owe is a policy language that makes the authority given to AI agents exact and checkable. An Owe program states what an agent may do by itself, which decisions belong to a person, and who is accountable for the result.</p>
 <p>AI agents are becoming capable of far more than organizations are prepared to let them do. The limits of an agent’s authority are seldom written down in a form that anyone can verify, so organizations either withhold autonomy or grant it on trust. With Owe, a person exercises judgment once and writes it down as limits, and that judgment is amortized across every action the agent takes within them.</p>
 <p>Owe treats everything an agent asserts as a claim. A claim becomes an action only through a decision, which a person makes in advance, with limits, or at the moment it is needed. A checker rejects any program that would allow otherwise.</p>
@@ -612,5 +619,6 @@ part        name[.word]...  or  NUMBER  or  - NUMBER  or  TEXT  or  true  or  fa
 <ul><li><p>An agent that may open a commitment chooses which cases it opens, and how many. A case it opens while it is being asked about another one is taken as far as it goes. Any case opened from there waits for the server or for <code>owe tick</code>.</p></li><li><p>A day, for every limit, is the calendar day in UTC, so it can begin in the middle of a working day.</p></li><li><p><code>T1</code> and <code>t1</code> are different cases, so a system that treats them as one could act twice. Spaces around a value are ignored, and a value with a character that can’t be seen is refused.</p></li><li><p>Whole numbers above about nine quadrillion have to be sent as text.</p></li><li><p>The log reveals an altered entry, and <code>owe verify</code> reports a rewritten log that doesn’t follow its program. Neither reveals that the newest entries were removed, so keep copies in a place that those who run the program can’t change.</p></li></ul>
 
 </main>
+<a class="up" href="#top" aria-label="Back to top"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5"/></svg></a>
 </body>
 </html>
