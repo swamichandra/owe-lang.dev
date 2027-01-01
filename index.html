@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://owe-lang.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://owe-lang.dev/">
-<meta property="og:title" content="Owe: a policy programming language for AI agents">
+<meta property="og:title" content="Owe: a minimalist policy language for AI authority">
 <meta property="og:description" content="Owe makes the authority given to AI agents exact and checkable.">
 <meta property="og:image" content="https://owe-lang.dev/owe-film.jpg">
 <meta property="og:image:width" content="1280">
@@ -158,7 +158,7 @@ dt.c{white-space:pre}
 <main>
 <header class="hero">
 <div>
-<div class="brand"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><div class="eyebrow">A policy programming language for AI agents</div></div>
+<div class="brand"><svg aria-hidden="true" width="52" height="52" viewBox="0 0 480 480" style="flex:none"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg><div class="eyebrow">A minimalist policy programming language for AI agents</div></div>
 <h1>Owe</h1>
 <p class="lead">Owe makes the authority given to AI agents exact and checkable. An Owe program states what an agent may do, what a person must decide, who is accountable, and when the work is complete.</p>
 <div class="go"><a href="play/">Try it</a><a href="#examples">Examples</a><a href="manual.html">Manual</a></div>
@@ -230,12 +230,12 @@ dt.c{white-space:pre}
 <p>Role assignments and system connections are configured separately in <code>connect.json</code>. Personnel and infrastructure can change without modifying the policy.</p></section>
 
 <section aria-labelledby="fits">
-<h2 id="fits">Architecture:Where it sits</h2>
+<h2 id="fits">Architecture</h2>
 <p>Owe sits between the agent and the systems it can change. The agent stays as it is.</p>
 <div class="fit">
 <div class="card"><h3>Agent</h3><small>Any model, any framework</small></div>
 <div class="w one"><span><i class="m c">?</i>claim</span></div>
-<div class="card owe"><h3><svg aria-hidden="true" width="36" height="36" viewBox="0 0 480 480" style="vertical-align:-5px;margin-right:10px"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg>Owe</h3><small>States what an agent can do. Checked policy and reference runtime</small></div>
+<div class="card owe"><h3><svg aria-hidden="true" width="36" height="36" viewBox="0 0 480 480" style="vertical-align:-5px;margin-right:10px"><path d="M0 150A150 150 0 0 1 150 0L330 0A150 150 0 0 1 480 150L480 153L391 153L391 203L326 203L326 196A42 42 0 0 0 284 154L196 154A42 42 0 0 0 154 196L154 253L65 253L65 303L0 303Z" fill="#F4511E"></path><path d="M480 330A150 150 0 0 1 330 480L150 480A150 150 0 0 1 0 330L0 327L89 327L89 277L154 277L154 284A42 42 0 0 0 196 326L284 326A42 42 0 0 0 326 284L326 227L415 227L415 177L480 177Z" fill="#161514"></path></svg>Owe</h3><small>Checked policy and reference runtime</small></div>
 <div class="w two"><span><i class="m r">=</i>read</span><span><i class="m e">&gt;</i>effect</span></div>
 <div class="card"><h3>Systems</h3><small>Applications, databases, transactions, over MCP</small></div>
 <div class="under"><div class="card"><h3>People</h3><small><i class="m d">!</i> define policy and decide exceptions</small></div><div class="card"><h3>Log</h3><small>Authorization records checked against the policy by <code>owe verify</code></small></div></div>
@@ -247,7 +247,7 @@ dt.c{white-space:pre}
 <h2 id="examples">Examples</h2>
 <p>Select an example to inspect its Owe policy program.</p>
 <div class="wall" id="wall">
-<a class="lot t1" href="play/#hello" data-file="hello.owe" data-says="The agent gives up to 20 by itself, to a total of 200 in a day. The manager decides the rest."><span class="n">1</span><svg aria-hidden="true" viewBox="0 0 96 96"><circle class="o" cx="48" cy="56" r="22"/><circle class="w" cx="48" cy="56" r="8"/><path d="M18 40A32 32 0 0 1 76 30"/><path d="M16 22v18h18"/></svg><span class="t">Refund</span></a>
+<a class="lot t1" href="play/#hello" data-file="hello.owe" data-says="Refunds within the defined limits are pre-authorized, to a total of 200 in a day. The manager decides the rest."><span class="n">1</span><svg aria-hidden="true" viewBox="0 0 96 96"><circle class="o" cx="48" cy="56" r="22"/><circle class="w" cx="48" cy="56" r="8"/><path d="M18 40A32 32 0 0 1 76 30"/><path d="M16 22v18h18"/></svg><span class="t">Refund</span></a>
 <a class="lot t2" href="play/#wire" data-file="wire.owe" data-says="Two people must agree before money leaves."><span class="n">2</span><svg aria-hidden="true" viewBox="0 0 96 96"><rect class="o" x="12" y="38" width="56" height="34" rx="5"/><circle class="w" cx="40" cy="55" r="8"/><path d="M52 22h32M74 12l10 10-10 10"/></svg><span class="t">Wire transfer</span></a>
 <a class="lot t3" href="play/#expense" data-file="expense.owe" data-says="Nobody approves their own claim."><span class="n">3</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="w" d="M26 12h44v70l-7.3-6-7.4 6-7.3-6-7.3 6-7.4-6-7.3 6z"/><path d="M37 28h22M37 40h22"/><path class="o" d="M37 54h22v8H37z"/></svg><span class="t">Expense claim</span></a>
 <a class="lot t1" href="play/#claim" data-file="claim.owe" data-says="Small, clean claims are paid at once, up to a daily total."><span class="n">4</span><svg aria-hidden="true" viewBox="0 0 96 96"><path class="o" d="M48 10l30 11v23c0 21-15 34-30 40-15-6-30-19-30-40V21z"/><path d="M34 46l10 10 18-20"/></svg><span class="t">Insurance claim</span></a>
@@ -268,15 +268,18 @@ dt.c{white-space:pre}
 </section>
 
 <section aria-labelledby="faq">
-<h2 id="faq">Questions</h2>
+<h2 id="faq">FAQ</h2>
 <dl class="faq">
-<div><dt>Does a person approve every action?</dt><dd>No. Standing authorization covers cases within policy. A person decides cases outside it.</dd></div>
-<div><dt>How is Owe different from Cedar and Rego?</dt><dd><a href="https://docs.cedarpolicy.com/">Cedar</a> evaluates access requests. <a href="https://www.openpolicyagent.org/docs/policy-language">Rego (OPA)</a> evaluates policies against data. Owe specifies an executable obligation and checks, before execution, whether an agent’s claim can reach an effect without authorization. It also handles human decisions, deadlines and escalation.</dd></div>
-<div><dt>Why not a rules engine?</dt><dd>A rules engine evaluates business rules. Owe distinguishes facts from agent claims and requires authorization before a claim can drive an effect. An existing rules engine can be one of the systems Owe reads.</dd></div>
+<div><dt>Does a person approve every action?</dt><dd>No. Standing authorization covers cases within policy. People decide cases outside those limits.</dd></div>
+<div><dt>Why a new language, when Cedar and Rego exist?</dt><dd>Cedar evaluates access requests; Rego evaluates policies against data. Owe specifies executable obligations and statically checks whether agent claims can reach effects without authorization. It also defines accountability, human decisions, deadlines and escalation.</dd></div>
+<div><dt>What if the agent goes around Owe?</dt><dd>Then Owe can't stop it. Remove the agent's own credentials first, as you would for any gateway. Owe also can't tell when a system reports a false fact, or when a person approves without reading.</dd></div>
+<div><dt>Who has tested it?</dt><dd>Only its author so far. Owe is experimental, and nobody has reviewed its security independently. Try to get an agent's claim past the checker, and <a href="https://github.com/swamichandra/owe/blob/main/docs/SECURITY.md">report it</a> if you succeed.</dd></div>
+<div><dt>Do I need to read code to use it?</dt><dd>The playground shows a policy as a board. You drag the limit, try a case and see who decides. The program behind it is about 20 lines.</dd></div>
+<div><dt>Does Owe repace a rules engine?</dt><dd>No. Owe distinguishes facts from agent claims and requires authorization before a claim can drive an effect. An existing rules engine can serve as a system within an Owe program.</dd></div>
 <div><dt>Do I need to rebuild my agent?</dt><dd>No. Agents can call Owe over MCP or HTTP. Protected system credentials must remain with the Owe runtime, not the agent.</dd></div>
 <div><dt>Can I use our identity provider?</dt><dd>Yes. Authorities can require verified attributes supplied by your identity provider, such as an approval level. The log records those attributes.</dd></div>
 <div><dt>What does the checker enforce?</dt><dd>An agent’s claim cannot be used as the basis for an effect without a decision. Effects may use facts and authorized decisions. The checker evaluates these dependencies before execution.</dd></div>
-<div><dt>What is Owe’s current status?</dt><dd>Owe is an early-stage implementation with a checker, reference runtime and verifier. Its authority guarantee is tested, not formally proven or independently reviewed. It is not yet recommended for production use.</dd></div>
+<div><dt>What is Owe’s current status?</dt><dd>Owe is an early-stage implementation with a checker, reference runtime, playground and verifier. The language may evolve between releases. Its authority guarantees are tested but not formally proven or independently reviewed. Production use is not yet recommended.</dd></div>
 </dl>
 </section>
 
