@@ -180,15 +180,15 @@ window.OWE_EXAMPLES = [
   "src": "# An AI model already in use. Someone decides each month whether it stays.\nauthority Owner, Risk, Board\nsystem Models\n\nowe model_review\n    to: Risk\n    input: model, month\n    owner: Owner\n    due: 30d\n    done: Models.is_reviewed(model, month)\n    escalate: Board\n\n    report = Models.results(model, month)\n    call   ! Risk allows \"limit\"\n               if report.drift > 0.1\n               max 5 times/day\n           otherwise Owner decides \"keep\" | \"limit\" | \"stop\"\n    > Models.set(model, month, call)\n"
  },
  {
-  "file": "contract.owe",
-  "title": "Contract",
+  "file": "redline.owe",
+  "title": "Contract redlining",
   "group": "People and documents",
   "values": {
-   "clean_contract": [
+   "redline": [
     "M1"
    ]
   },
-  "src": "# Redlining a contract. Counsel decides each clause, one at a time.\nparty Sales\nauthority Counsel, GeneralCounsel\nagent Reviewer\n    owner: Counsel\nsystem Vault\n\nowe clean_contract\n    to: Sales\n    input: contract\n    owner: Counsel\n    due: 2d\n    done: Vault.is_settled(contract)\n    escalate: GeneralCounsel\n\n    clauses = Vault.clauses(contract)\n    each clause in clauses\n        change ? Reviewer.redline(clause) as text\n        call   ! Counsel decides change | clause | text\n        > Vault.write(contract, clause, call)\n"
+  "src": "# Redlining a supplier contract. The agent restores standard wording where the risk is low. Counsel decides every other clause.\nparty Supplier\nauthority Counsel, GeneralCounsel\nagent Redliner\n    owner: Counsel\nsystem Contracts\n\nowe redline\n    to: Supplier\n    input: contract\n    owner: Counsel\n    due: 2d\n    done: Contracts.is_returned(contract)\n    escalate: GeneralCounsel\n\n    clauses = Contracts.clauses(contract)\n    each clause in clauses\n        standard = Contracts.standard(clause)\n        risk     ? Redliner.risk(clause, standard) as \"low\" | \"high\"\n        edit     ? Redliner.redline(clause, standard) as text\n        final    ! Counsel allows standard\n                     if risk is \"low\"\n                     max 30 times/day\n                 otherwise Counsel decides edit | standard | text\n        > Contracts.update(clause, final)\n"
  },
  {
   "file": "offer.owe",

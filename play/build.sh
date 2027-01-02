@@ -35,7 +35,7 @@ L=[("Refunds",[
    ("examples/domains/scale.owe","Cloud capacity",{"capacity":["A1"]}),
    ("examples/model_review.owe","AI model review",{"model_review":["scorer","march"]})]),
  ("People and documents",[
-   ("examples/contract.owe","Contract",{"clean_contract":["M1"]}),
+   ("examples/redline.owe","Contract redlining",{"redline":["M1"]}),
    ("examples/domains/offer.owe","Job offer",{"job_offer":["P1"]}),
    ("examples/domains/erase.owe","Erasing personal data",{"erasure":["R1"]}),
    ("examples/domains/takedown.owe","Content moderation",{"post_review":["P1"]}),
